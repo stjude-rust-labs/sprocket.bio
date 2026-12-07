@@ -44,6 +44,24 @@ prefix, [array inputs](/concepts/inputs#array-inputs), and a worked example. The
 [guided tour](/getting-started/guided-tour#running-tasks-and-workflows) walks through a complete
 run.
 
+### Input help
+
+Pass `--help` (or `-h`) with a WDL document to append the selected target's required inputs and
+their types to the usual help output:
+
+```shell
+sprocket run --help example.wdl
+```
+
+```txt
+Required Inputs for `main`:
+  main.name=<String>
+```
+
+Sprocket selects the target as it does for a run with no inputs, so add `--target` to choose a
+different task or workflow; the input names are then shown without the target prefix. When Sprocket
+cannot infer a target, the help lists the document's workflows and tasks instead.
+
 ## Retries
 
 A task can request retries through `max_retries` in its `requirements` section (WDL 1.2 and later,

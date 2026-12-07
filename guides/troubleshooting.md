@@ -100,6 +100,9 @@ than one workflow, so name what you want with `--target`:
 sprocket run hello.wdl --target say_hello
 ```
 
+`sprocket run --help hello.wdl` lists the document's workflows and tasks when it cannot infer a
+target.
+
 A `target not found` error means the name does not exist in the document; check its spelling against
 the task and workflow names. See [inputs and targets](/concepts/inputs).
 
