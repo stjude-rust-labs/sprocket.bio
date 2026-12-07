@@ -173,9 +173,9 @@ back to a cgroup recording taken inside the task. It is enabled by default; set
 
 ## Preemptible instances
 
-The TES backend is the only backend that uses the WDL `preemptible` hint; the other backends ignore
-it. Set the hint to the number of preemptions a task can tolerate before it moves to a
-non-preemptible instance:
+Only the TES backend uses the WDL `preemptible` hint. Set it to the number of preemptions a task
+should allow before falling back to a non-preemptible instance (the default is `0`, which requests a
+non-preemptible instance):
 
 ```wdl
 hints {
@@ -183,17 +183,15 @@ hints {
 }
 ```
 
-Sprocket requests a preemptible instance (`resources.preemptible`) from the TES server until the
-task has been preempted that many times, then resubmits it on a non-preemptible instance. A
-resubmission after a preemption does not use one of the task's `max_retries` retries. Preemptions
-are counted across every attempt of the task, including attempts started by `max_retries`. The
-default of `0` requests a non-preemptible instance.
+Sprocket sets `resources.preemptible` on TES requests until the task has been preempted that many
+times, then submits subsequent attempts on non-preemptible instances. Preemption resubmissions do
+not count against `max_retries`, though the preemption total carries across all attempts of the
+task, including attempts triggered by `max_retries`. Whether preemptible scheduling is respected
+depends on the TES server, which may ignore the request or manage preemptions on its own.
 
-`preemptible` is a reserved hint in
-[WDL 1.4](https://github.com/openwdl/wdl/blob/wdl-1.4/SPEC.md#-preemptible), where a task can read
-its value as `task.preemptible`. Sprocket also honors it in earlier WDL versions, in the `hints`
-section (WDL 1.2 and 1.3) or the `runtime` section (WDL 1.0 and 1.1). A TES server may ignore the
-request or handle preemptions itself.
+In [WDL 1.4](https://github.com/openwdl/wdl/blob/wdl-1.4/SPEC.md#-preemptible), `preemptible` is a
+reserved hint whose value is available as `task.preemptible`. Sprocket also reads it from `hints`
+in WDL 1.2 and 1.3 and from `runtime` in WDL 1.0 and 1.1.
 
 ## GPU Support
 

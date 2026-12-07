@@ -5,9 +5,10 @@ import DocFigure from './DocFigure.vue'
 <template>
   <DocFigure
     caption="Inputs and private declarations are evaluated once; everything inside the dashed box
-             is repeated for each attempt. Outputs are evaluated after a successful run or a
-             cache hit, and a fresh result is then written to the call cache. In WDL 1.4, a
-             result that fails output validation is retried like a failed exit code."
+             is repeated for each attempt. Outputs are evaluated after an accepted exit code or a
+             cache hit, and fresh results are written to the call cache unless output validation
+             fails. In WDL 1.4, an output validation failure is retried like a failed exit code
+             when retries are enabled."
   >
     <svg class="sp-fig--wide" viewBox="0 0 720 650" role="img"
       aria-labelledby="exec-attempt-w-title exec-attempt-w-desc">
@@ -16,10 +17,11 @@ import DocFigure from './DocFigure.vue'
         Sprocket evaluates a task's inputs and private declarations once. Each attempt then
         evaluates the requirements, hints, runtime, and command, localizes inputs, and, when the
         task is cacheable, looks up the call cache. A hit reuses the cached execution result; a
-        miss executes the command on the backend. Sprocket then checks the exit code. If the task
-        succeeded it evaluates the outputs and, for a fresh result, updates the call cache entry.
-        If it failed and retries remain, the next attempt starts again from the requirements; if
-        no retries remain, the task fails.
+        miss executes the command on the backend. Sprocket then checks the exit code. If the exit
+        code is accepted, it evaluates the outputs (and any WDL 1.4 output validation) and, for a
+        fresh result that does not fail output validation, updates the call cache entry. If it
+        failed and retries remain, the next attempt starts again from the requirements; if no
+        retries remain, the task fails.
       </desc>
       <defs>
         <marker id="exec-attempt-w-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10"
@@ -102,10 +104,11 @@ import DocFigure from './DocFigure.vue'
         Sprocket evaluates a task's inputs and private declarations once. Each attempt then
         evaluates the requirements, hints, runtime, and command, localizes inputs, and, when the
         task is cacheable, looks up the call cache. A hit reuses the cached execution result; a
-        miss executes the command on the backend. Sprocket then checks the exit code. If the task
-        succeeded it evaluates the outputs and, for a fresh result, updates the call cache entry.
-        If it failed and retries remain, the next attempt starts again from the requirements; if
-        no retries remain, the task fails.
+        miss executes the command on the backend. Sprocket then checks the exit code. If the exit
+        code is accepted, it evaluates the outputs (and any WDL 1.4 output validation) and, for a
+        fresh result that does not fail output validation, updates the call cache entry. If it
+        failed and retries remain, the next attempt starts again from the requirements; if no
+        retries remain, the task fails.
       </desc>
       <defs>
         <marker id="exec-attempt-n-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10"

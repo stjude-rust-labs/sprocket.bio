@@ -52,10 +52,10 @@ reorder_sections = true
 upgrade_deprecations = true
 ```
 
-The formatter also keeps blank lines that separate items in `output`, `requirements`, `runtime`, and
-`hints` sections, in `input` sections when `sort_inputs` is off, and between imports when
-`sort_imports` is off. It removes blank lines inside `if`/`then`/`else` expressions, array literals,
-and import member lists.
+Blank lines separating items are preserved in `output`, `requirements`, `runtime`, and `hints`
+sections, in `input` sections unless `sort_inputs` is enabled, and between imports unless
+`sort_imports` is enabled. Blank lines inside `if`/`then`/`else` expressions, array literals, and
+import member lists are removed.
 
 ## Input formatting
 

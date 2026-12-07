@@ -21,11 +21,11 @@ The task or workflow to run is chosen with the `--target` (`-t`) argument.
 sprocket run --target main example.wdl
 ```
 
-The argument is optional. With no inputs, Sprocket infers the target when the document defines
-exactly one workflow, or no workflow and exactly one task; otherwise, such as for a WDL 1.4 document
-that defines more than one workflow, `--target` is required. With inputs, it is required unless
-every input key is already prefixed with the target's name. When `--target` is supplied, Sprocket
-prepends it to any unqualified input key, in files and on the command line alike. See
+The argument is optional. With no inputs, Sprocket infers the target if the document contains a
+single workflow, or a single task and no workflow; otherwise (including WDL 1.4 documents with
+multiple workflows), `--target` is required. With inputs, it is required unless every input key is
+already prefixed with the target's name. When `--target` is supplied, Sprocket prepends it to any
+unqualified input key, in files and on the command line alike. See
 [Inputs and targets](/concepts/inputs#targets) for the details.
 
 ## Inputs
@@ -46,8 +46,8 @@ run.
 
 ### Input help
 
-Pass `--help` (or `-h`) with a WDL document to append the selected target's required inputs and
-their types to the usual help output:
+Passing `--help` (or `-h`) together with a WDL document appends the selected target's required
+inputs and their types to the help output:
 
 ```shell
 sprocket run --help example.wdl
@@ -58,9 +58,9 @@ Required Inputs for `main`:
   main.name=<String>
 ```
 
-Sprocket selects the target as it does for a run with no inputs, so add `--target` to choose a
-different task or workflow; the input names are then shown without the target prefix. When Sprocket
-cannot infer a target, the help lists the document's workflows and tasks instead.
+Target inference follows the same rules as running with no inputs. Pass `--target` to inspect a
+specific task or workflow (which also omits the target prefix from the listed input names). When a
+document has multiple candidate targets, the output lists the available workflows and tasks instead.
 
 ## Retries
 
@@ -82,13 +82,15 @@ The accepted values are `"default"` (Sprocket's own default) or an integer from 
 Setting the value to `0` only changes the default; a task can still request retries with its own
 `max_retries` value.
 
-In WDL 1.4, a task whose outputs fail its output `validation` block is retried like any other failed
-attempt, unless the task sets `retry_on_validation_failure: false` in its `requirements` section.
-A task that fails input validation never starts an attempt and is not retried. See
+In WDL 1.4, failing a task's output `validation` block triggers a retry just like a failed exit code
+unless the task sets `retry_on_validation_failure: false` in `requirements`. Input validation
+failures fail the task before any attempt starts and are not retried. See
 [Validation](/concepts/execution-model#validation).
 
-Pass `--disable-retries` to disable retries for every task in one run. This flag takes precedence
-over both `run.task.retries` and a task's `max_retries` value.
+Pass `--disable-retries` to force `max_retries` to `0` for every task in a run, overriding both
+`run.task.retries` and task-level `max_retries` settings for exit-code and output validation
+failures alike. On the TES backend, preempted tasks are still resubmitted up to their `preemptible`
+limit; see [Preemptible instances](/reference/backends/tes#preemptible-instances).
 
 ## Output directory
 

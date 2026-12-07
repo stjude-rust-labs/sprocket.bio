@@ -24,10 +24,10 @@ sprocket run --target main example.wdl
 
 Whether or not this argument is _required_ depends on the inputs you provide:
 
-- **With no inputs**, Sprocket infers the target from the document: it selects the workflow if the
-  document defines exactly one, or the task if the document defines no workflow and exactly one
-  task. Any other document needs `--target`, such as one with several tasks and no workflow, or a
-  WDL 1.4 document that defines more than one workflow.
+- **With no inputs**, Sprocket infers the target from the document: a single locally defined
+  workflow is selected (even if tasks are also present), or a single task if there is no workflow.
+  Documents with multiple tasks and no workflow, or with multiple workflows (WDL 1.4), require
+  `--target`.
 - **With inputs and no `--target`**, every input key — in files and in command-line key/value pairs
   alike — is expected to be prefixed with the name of the task or workflow being run (e.g.,
   `main.name`).
@@ -168,7 +168,7 @@ the [`sprocket inputs`](/reference/cli/inputs) reference for the available optio
 `sprocket validate` checks a set of inputs against a task or workflow without running anything:
 every required input is supplied, every supplied input is correctly typed, no extraneous inputs are
 provided, and any `File` or `Directory` inputs exist on the filesystem. It does not evaluate WDL 1.4
-input `validation` blocks, which run only when the task or workflow executes. See the
+input `validation` blocks, which run only during execution. See the
 [`sprocket validate`](/reference/cli/validate) reference.
 
 ```shell

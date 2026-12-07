@@ -8,35 +8,34 @@ description: "Render a WDL workflow as a Mermaid flowchart with the experimental
 `sprocket dev flowchart` is experimental and may change in future releases.
 :::
 
-`sprocket dev flowchart` renders a WDL workflow as a diagram and prints it to standard output. The
-only diagram type, and the default, is a [Mermaid](https://mermaid.js.org/) flowchart, which you can
-paste into any tool that renders Mermaid.
+`sprocket dev flowchart` renders a WDL workflow as a [Mermaid](https://mermaid.js.org/) flowchart
+and writes it to standard output:
 
 ```shell
 sprocket dev flowchart example.wdl > example.mmd
 ```
 
+The command takes a single WDL document (a local path or URL) containing at least one workflow.
+Sprocket analyzes the document and its imports before generating the diagram, so analysis errors in
+either will stop the command.
+
 ## Options
 
 | Option | Purpose |
 | --- | --- |
-| `-t`, `--type <TYPE>` | The diagram type. `mermaid` is the default and only value. |
-| `-w`, `--workflow <WORKFLOW>` | The workflow to render. Required when the document defines more than one workflow, which WDL 1.4 allows. |
-| `--depth <DEPTH>` | How many levels of called workflows to expand. Expansion is unlimited by default; `0` draws every called workflow as a plain node, and `1` expands only the workflows the rendered workflow calls directly. |
+| `-t`, `--type <TYPE>` | Output diagram format. Currently only `mermaid` (the default) is supported. |
+| `-w`, `--workflow <WORKFLOW>` | Workflow to render. Required when a WDL 1.4 document contains multiple workflows. |
+| `--depth <DEPTH>` | Maximum nesting depth for expanding subworkflow calls. Unlimited by default; `0` renders each subworkflow call as a single node, and `1` expands only direct subworkflow calls. |
 
-The source is a single WDL document, given as a path or URL, that defines at least one workflow.
-Sprocket analyzes the document and its imports first and stops if either has an error, because
-called workflows from imported documents are expanded too.
+## Output structure
 
-## Reading the diagram
+Nodes represent calls, scatters, and conditionals (inputs, outputs, and declarations are omitted).
+Edges point from each statement to the statements that depend on it, with dashed edges indicating
+dependencies used only inside a scatter or conditional body. Subworkflow calls expand into
+subgraphs up to `--depth`.
 
-Calls, scatters, and conditionals become nodes; declarations, inputs, and outputs do not. Edges
-point from a statement to the statements that depend on it. A dashed edge into a scatter or
-conditional means that only its body uses the dependency. A called workflow is drawn as a subgraph
-of its own statements, up to the `--depth` limit.
-
-For the [guided tour's workflow](/guided-tour/example.wdl){target="_self" download="example.wdl"},
-`sprocket dev flowchart example.wdl` prints:
+Running `sprocket dev flowchart example.wdl` on the
+[guided tour workflow](/guided-tour/example.wdl){target="_self" download="example.wdl"} produces:
 
 ```mermaid
 ---
@@ -53,6 +52,6 @@ flowchart TD
     n3 -->|"yes"| n4
 ```
 
-The scatter over `greetings` is drawn as a node that leads into a subgraph of its body, and the
-`if (is_pirate)` conditional is a decision node whose `yes` edge leads to the aliased
-`hello_pirate` call. An aliased call shows its task name below the alias.
+Here the `scatter` node connects to a subgraph containing its body, and the `if (is_pirate)`
+decision node connects via its `yes` branch to `hello_pirate`. Aliased calls show the underlying
+task name below the alias.

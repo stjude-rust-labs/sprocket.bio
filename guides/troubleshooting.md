@@ -92,16 +92,16 @@ sprocket validate workflow.wdl --target main @inputs.json
 error: a target cannot be inferred because the document contains multiple local executable targets; specify one by name
 ```
 
-Sprocket runs the document's workflow if it defines exactly one, or its only task if it defines no
-workflow and exactly one task. Anything else is ambiguous, including a WDL 1.4 document with more
-than one workflow, so name what you want with `--target`:
+Sprocket infers the target when a document has a single workflow, or a single task and no workflow.
+Anything else is ambiguous (including a WDL 1.4 document with multiple workflows), so pass the
+target name with `--target`:
 
 ```shell
 sprocket run hello.wdl --target say_hello
 ```
 
-`sprocket run --help hello.wdl` lists the document's workflows and tasks when it cannot infer a
-target.
+To list the workflows and tasks in a document when Sprocket cannot infer a target, run
+`sprocket run --help hello.wdl`.
 
 A `target not found` error means the name does not exist in the document; check its spelling against
 the task and workflow names. See [inputs and targets](/concepts/inputs).

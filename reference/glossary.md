@@ -55,9 +55,8 @@ digest hashes the full contents. See
 ### Document
 
 A WDL source file or URL that declares a WDL version and can contain imports, structs, tasks, and
-workflows. Before WDL 1.4, a document can define at most one workflow; from WDL 1.4, it can define
-any number. Sprocket can discover, analyze, and load a document together with its imported
-dependencies. See
+workflows. WDL 1.4 allows multiple workflows per document; earlier versions allow at most one.
+Sprocket can discover, analyze, and load a document together with its imported dependencies. See
 [Inputs and targets](/concepts/inputs).
 
 ### Execution engine
@@ -148,7 +147,9 @@ API rather than directly. See
 ### Retry
 
 Another attempt after a task fails. Configuration and a task's `max_retries` (or `maxRetries`) value
-control how many retries Sprocket permits; `--disable-retries` disables them for one local run. See
+control how many retries Sprocket permits; `--disable-retries` sets that limit to `0` for a single
+local run. On TES, [preemption](/reference/backends/tes#preemptible-instances) resubmissions are
+tracked separately and are not affected by `--disable-retries`. See
 [Retries](/reference/cli/run#retries).
 
 ### Run
@@ -187,9 +188,9 @@ working-directory, environment, and command-line sources according to its
 ### Target
 
 The task or workflow selected for an operation such as running, validating, or generating an input
-template. Sprocket can often infer a run target from fully qualified inputs, a document's only
+template. Sprocket can often infer a run target from fully qualified inputs, a document's sole
 workflow, or its sole task; use `--target` when selection is ambiguous, such as when a WDL 1.4
-document defines more than one workflow. See [Targets](/concepts/inputs).
+document contains multiple workflows. See [Targets](/concepts/inputs).
 
 ### Task
 

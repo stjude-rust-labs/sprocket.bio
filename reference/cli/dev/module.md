@@ -48,9 +48,9 @@ By default, `init` creates `module.json`, `index.wdl`, and `README.md`. The mani
 authors, an entrypoint, documentation, tools, excluded paths, and dependencies. Module versions come
 from Git tags rather than a `version` field in `module.json`.
 
-Files that match an `exclude` pattern are not part of the module: they are skipped by content
-validation, hashing, and signing, and they cannot be imported. A test harness can stay beside the
-module files and still run directly from a local checkout.
+Files matching an `exclude` pattern are left out of the module: Sprocket skips them during content
+validation, hashing, and signing, and disallows importing them. This lets you keep test files
+alongside a module and run them from a local checkout without bundling them.
 
 ## Add and lock dependencies
 
@@ -70,9 +70,10 @@ lockfile before execution.
 
 ## Import a module
 
-A WDL 1.4 document in a module imports a dependency by the name it has in `module.json`, without
-quotes. The name alone resolves to the dependency's entrypoint (`index.wdl` unless the manifest sets
-`entrypoint`), and a sub-path such as `common/bam` resolves to `bam.wdl` in the dependency:
+In WDL 1.4, a document inside a module imports a dependency using its unquoted name from
+`module.json`. A bare module name resolves to the dependency's entrypoint (`index.wdl` by default,
+or the manifest's `entrypoint` field), while a sub-path such as `common/bam` resolves to `bam.wdl`
+inside that dependency:
 
 ```wdl
 version 1.4
@@ -81,9 +82,10 @@ import common
 import { sort as sort_bam } from common/bam
 ```
 
-The first import makes the entrypoint's tasks and workflows available as `common.<name>`. The
-second brings the `sort` task from `bam.wdl` into scope as `sort_bam`. `import * from common` brings
-everything from the entrypoint into scope without a namespace. See
+`import common` exposes the entrypoint's tasks and workflows under the `common` namespace
+(`common.<name>`), and `import { sort as sort_bam } from common/bam` imports `sort` directly as
+`sort_bam`. You can also use `import * from common` to bring every item from the entrypoint into
+scope without a namespace. See
 [import forms](https://github.com/openwdl/wdl/blob/wdl-1.4/SPEC.md#-import-forms) in the WDL 1.4
 specification.
 

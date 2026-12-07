@@ -41,9 +41,9 @@ Use `--json` to see every reported field and its native unit.
 
 ### Runs, calls, and attempts
 
-A **run** is one execution of a task or workflow. A **call** is one invocation of a WDL task within
-that run. Each time Sprocket tries to execute a call is an **attempt**, including attempts that
-fail, are preempted, or are retried.
+A **run** is one execution of a task or workflow. A **call** is one invocation of a WDL workflow or
+task within that run. Each time Sprocket tries to execute a task is an **attempt**, including
+attempts that fail, are preempted, or are retried.
 
 Each call has two identifiers:
 
@@ -203,18 +203,22 @@ its logs. Run totals distinguish:
 A retry count is not the same as an attempt count: the initial attempt is not a retry. See
 [Retries](/reference/cli/run#retries) for configuration.
 
-An attempt's `retry_cause.kind` is `unacceptable_exit_code` (with the exit `code`), `preempted`, or
-`output_validation_failed` for a WDL 1.4 task whose outputs failed
-[output validation](/concepts/execution-model#validation). `sprocket dev server metrics` shows these
-as `retried: unacceptable exit code <code>`, `retried: preempted`, and
+When an attempt is retried, `retry_cause.kind` is `unacceptable_exit_code` (with the exit `code`),
+`preempted`, or `output_validation_failed` (for a WDL 1.4 task whose outputs failed
+[validation](/concepts/execution-model#validation)). `sprocket dev server metrics` formats these as
+`retried: unacceptable exit code <code>`, `retried: preempted`, and
 `retried: output validation failed`.
 
 ## Data movement
 
 The run summary reports bytes downloaded while localizing inputs and uploaded while delocalizing
 outputs. These totals are a proxy for data movement, not a cloud-provider billing figure. They count
-successful transfers whose sizes were known when the transfer began; provider-side copies, unknown
-sizes, and billing-specific adjustments may not be represented.
+successful transfer events whose sizes were known when the transfer began; provider-side copies,
+unknown sizes, and billing-specific adjustments may not be represented.
+
+Within a single run, repeated uses of the same URL reuse the in-memory download cache and are only
+counted once. Across runs, files served from Sprocket's persistent on-disk downloads cache still
+emit transfer events and are included in `downloaded_bytes`.
 
 ## Why values may be missing
 
