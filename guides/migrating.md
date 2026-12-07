@@ -7,10 +7,11 @@ description: "How Cromwell and miniwdl commands, inputs, output directories, con
 
 ## Migrating from Cromwell or miniwdl
 
-Sprocket runs WDL 1.0 and later workflows and reads the JSON input files used by
-[Cromwell](https://cromwell.readthedocs.io/) and [miniwdl](https://miniwdl.readthedocs.io/). Moving
-an existing pipeline to Sprocket means updating your CLI commands, rewriting engine settings in
-`sprocket.toml`, and adjusting any wrapper scripts that read run directories or metadata.
+Sprocket runs workflows written in WDL 1.0 through
+[WDL 1.4](https://github.com/openwdl/wdl/blob/wdl-1.4/SPEC.md) and reads the JSON input files used
+by [Cromwell](https://cromwell.readthedocs.io/) and [miniwdl](https://miniwdl.readthedocs.io/).
+Moving an existing pipeline to Sprocket means updating your CLI commands, rewriting engine settings
+in `sprocket.toml`, and adjusting any wrapper scripts that read run directories or metadata.
 
 ### Checking existing WDL
 
@@ -69,6 +70,12 @@ Relative `File` and `Directory` paths inside an input file resolve against the d
 that file (like miniwdl, unlike Cromwell's working-directory resolution), while relative paths in
 command-line `key=value` arguments resolve against the current working directory. See
 [inputs and targets](/concepts/inputs) for array inputs and target inference.
+
+Relative paths written in the WDL itself follow the WDL 1.4 rule in every WDL version: a relative
+`File` or `Directory` path in a workflow resolves against the directory of the document that
+contains it, and a task or subworkflow imported from another directory receives paths relative to
+the calling document. Check workflows that pass relative paths to imported tasks; see
+[workflow evaluation](/concepts/execution-model#workflow-evaluation).
 
 Cromwell's per-run workflow options file (`-o options.json`) has no direct counterpart. Pass per-run
 flags to `sprocket run` or put persistent settings in `sprocket.toml`.

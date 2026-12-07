@@ -6,9 +6,10 @@ import DocFigure from './DocFigure.vue'
   <DocFigure
     caption="Inputs and private declarations are evaluated once; everything inside the dashed box
              is repeated for each attempt. Outputs are evaluated after a successful run or a
-             cache hit."
+             cache hit, and a fresh result is then written to the call cache. In WDL 1.4, a
+             result that fails output validation is retried like a failed exit code."
   >
-    <svg class="sp-fig--wide" viewBox="0 0 720 630" role="img"
+    <svg class="sp-fig--wide" viewBox="0 0 720 650" role="img"
       aria-labelledby="exec-attempt-w-title exec-attempt-w-desc">
       <title id="exec-attempt-w-title">The life of a task attempt</title>
       <desc id="exec-attempt-w-desc">
@@ -16,9 +17,9 @@ import DocFigure from './DocFigure.vue'
         evaluates the requirements, hints, runtime, and command, localizes inputs, and, when the
         task is cacheable, looks up the call cache. A hit reuses the cached execution result; a
         miss executes the command on the backend. Sprocket then checks the exit code. If the task
-        succeeded it updates the call cache entry and evaluates the outputs. If it failed and
-        retries remain, the next attempt starts again from the requirements; if no retries remain,
-        the task fails.
+        succeeded it evaluates the outputs and, for a fresh result, updates the call cache entry.
+        If it failed and retries remain, the next attempt starts again from the requirements; if
+        no retries remain, the task fails.
       </desc>
       <defs>
         <marker id="exec-attempt-w-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10"
@@ -83,14 +84,15 @@ import DocFigure from './DocFigure.vue'
       <text class="sp-fig-label" x="217" y="538" text-anchor="middle">Task fails</text>
 
       <rect class="sp-fig-box" x="307" y="506" width="140" height="54" rx="8" />
-      <text class="sp-fig-label" x="377" y="529" text-anchor="middle">Update the call</text>
-      <text class="sp-fig-label" x="377" y="548" text-anchor="middle">cache entry</text>
+      <text class="sp-fig-label" x="377" y="538" text-anchor="middle">Evaluate outputs</text>
       <path class="sp-fig-edge" d="M377,560 V588" marker-end="url(#exec-attempt-w-arrow)" />
+      <text class="sp-fig-note" x="389" y="579">fresh result</text>
 
-      <rect class="sp-fig-box" x="307" y="588" width="140" height="34" rx="8" />
-      <text class="sp-fig-label" x="377" y="610" text-anchor="middle">Evaluate outputs</text>
+      <rect class="sp-fig-box" x="307" y="588" width="140" height="54" rx="8" />
+      <text class="sp-fig-label" x="377" y="611" text-anchor="middle">Update the call</text>
+      <text class="sp-fig-label" x="377" y="630" text-anchor="middle">cache entry</text>
 
-      <path class="sp-fig-edge" d="M614,301 V605 H447" marker-end="url(#exec-attempt-w-arrow)" />
+      <path class="sp-fig-edge" d="M614,301 V533 H447" marker-end="url(#exec-attempt-w-arrow)" />
     </svg>
 
     <svg class="sp-fig--narrow" viewBox="0 0 320 568" role="img"
@@ -101,9 +103,9 @@ import DocFigure from './DocFigure.vue'
         evaluates the requirements, hints, runtime, and command, localizes inputs, and, when the
         task is cacheable, looks up the call cache. A hit reuses the cached execution result; a
         miss executes the command on the backend. Sprocket then checks the exit code. If the task
-        succeeded it updates the call cache entry and evaluates the outputs. If it failed and
-        retries remain, the next attempt starts again from the requirements; if no retries remain,
-        the task fails.
+        succeeded it evaluates the outputs and, for a fresh result, updates the call cache entry.
+        If it failed and retries remain, the next attempt starts again from the requirements; if
+        no retries remain, the task fails.
       </desc>
       <defs>
         <marker id="exec-attempt-n-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10"
@@ -136,7 +138,7 @@ import DocFigure from './DocFigure.vue'
       <text class="sp-fig-note" x="163" y="273" text-anchor="middle">when cacheable</text>
 
       <text class="sp-fig-note" x="294" y="250">hit</text>
-      <path class="sp-fig-edge" d="M276,260 H290 V544 H276"
+      <path class="sp-fig-edge" d="M276,260 H290 V479 H276"
         marker-end="url(#exec-attempt-n-arrow)" />
 
       <path class="sp-fig-edge" d="M163,284 V314" marker-end="url(#exec-attempt-n-arrow)" />
@@ -164,12 +166,13 @@ import DocFigure from './DocFigure.vue'
       <text class="sp-fig-note" x="104" y="492" text-anchor="middle">no retries left</text>
 
       <rect class="sp-fig-box" x="168" y="454" width="108" height="50" rx="8" />
-      <text class="sp-fig-label" x="222" y="475" text-anchor="middle">Update the</text>
-      <text class="sp-fig-label" x="222" y="492" text-anchor="middle">cache entry</text>
+      <text class="sp-fig-label" x="222" y="475" text-anchor="middle">Evaluate</text>
+      <text class="sp-fig-label" x="222" y="492" text-anchor="middle">outputs</text>
       <path class="sp-fig-edge" d="M222,504 V528" marker-end="url(#exec-attempt-n-arrow)" />
+      <text class="sp-fig-note" x="232" y="521">fresh result</text>
 
       <rect class="sp-fig-box" x="50" y="528" width="226" height="32" rx="8" />
-      <text class="sp-fig-label" x="163" y="549" text-anchor="middle">Evaluate outputs</text>
+      <text class="sp-fig-label" x="163" y="549" text-anchor="middle">Update the call cache entry</text>
     </svg>
   </DocFigure>
 </template>

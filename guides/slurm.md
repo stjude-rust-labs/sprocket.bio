@@ -165,7 +165,7 @@ rest of the task options in the
 Create a file called `hello.wdl`:
 
 ```wdl
-version 1.3
+version 1.4
 
 task say_hello {
     input {

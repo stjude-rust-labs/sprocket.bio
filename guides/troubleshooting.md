@@ -89,11 +89,12 @@ sprocket validate workflow.wdl --target main @inputs.json
 #### A target cannot be inferred
 
 ```txt
-error: a target cannot be inferred because the document contains multiple tasks and no workflow
+error: a target cannot be inferred because the document contains multiple local executable targets; specify one by name
 ```
 
-Sprocket runs the document's workflow if it has one, or its only task if it has exactly one.
-Anything else is ambiguous, so name what you want with `--target`:
+Sprocket runs the document's workflow if it defines exactly one, or its only task if it defines no
+workflow and exactly one task. Anything else is ambiguous, including a WDL 1.4 document with more
+than one workflow, so name what you want with `--target`:
 
 ```shell
 sprocket run hello.wdl --target say_hello

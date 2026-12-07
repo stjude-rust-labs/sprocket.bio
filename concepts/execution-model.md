@@ -60,7 +60,7 @@ conditionals, and outputs, and evaluates each node once its dependencies finish.
 follows data dependencies rather than declaration order in the file.
 
 ```wdl
-version 1.3
+version 1.4
 
 workflow demo {
     input {
@@ -92,6 +92,13 @@ as soon as the workflow inputs are evaluated, and `combine` waits only for the s
 
 Calling a subworkflow evaluates that workflow's dependency graph in the same Sprocket process; only
 task calls are sent to the execution backend.
+
+A relative `File` or `Directory` path in a workflow, such as `File config = "data/config.json"`,
+resolves against the directory of the WDL document that contains the expression, in every WDL
+version. Call inputs are evaluated in the calling workflow, so a task or subworkflow imported from
+another directory receives paths relative to the caller's document, not its own. This follows the
+WDL 1.4
+[workflow file system context](https://github.com/openwdl/wdl/blob/wdl-1.4/SPEC.md#workflow-file-system-context).
 
 Scatters and conditionals are evaluated as subgraphs. A scatter evaluates its body once per array
 element and gathers the results into arrays; a conditional evaluates its body only when the
@@ -126,6 +133,8 @@ the WDL version:
   `output` expressions.
 - **WDL 1.3:** also while `requirements`, `hints`, and `runtime` are being evaluated, so a task can
   request more memory on a retry.
+- **WDL 1.4:** as in WDL 1.3, with the new `task.preemptible` and `task.retry_on_validation_failure`
+  fields, and `task.previous.retry_on_validation_failure` for the previous attempt's value.
 
 #### Call cache and execution
 
@@ -159,12 +168,68 @@ attempt and come from the task's `max_retries` (or `maxRetries`) requirement, fa
 `run.task.retries`; see [retries](/reference/cli/run#retries).
 
 After a fresh execution succeeds, Sprocket remaps container symlinks in the working directory back
-to host paths and updates the call cache entry (cache hits skip this write). It then evaluates the
-task's `output` section from the execution or cached result.
+to host paths. It then evaluates the task's `output` section, and any output
+[validation](#validation), from the execution or cached result. Finally, it updates the call cache
+entry for a fresh execution, unless the result failed output validation (cache hits skip this
+write).
 
 As attempts move through this pipeline, Sprocket records their timing, resolved constraints, retry
 causes, and any resource utilization reported by the engine or backend. See
 [Execution Metrics](/concepts/execution-metrics) for the collection sources and field semantics.
+
+### Validation
+
+In WDL 1.4, an `input` or `output` section can end with a
+[`validation` block](https://github.com/openwdl/wdl/blob/wdl-1.4/SPEC.md#-input-validation). Each
+clause pairs a `Boolean` condition with a message:
+
+```wdl
+version 1.4
+
+task count_lines {
+    input {
+        File reads
+        Int min_lines = 1
+
+        validation {
+            min_lines > 0: "min_lines must be positive, got ~{min_lines}",
+        }
+    }
+
+    command <<<
+        wc -l < "~{reads}"
+    >>>
+
+    output {
+        Int lines = read_int(stdout())
+
+        validation {
+            lines >= min_lines: "expected at least ~{min_lines} lines, found ~{lines}",
+        }
+    }
+
+    requirements {
+        max_retries: 1
+    }
+}
+```
+
+Sprocket evaluates every clause in order and reports the messages of all failed clauses in one
+error.
+
+- **Input validation** runs once, after the inputs are evaluated and before anything else in the
+  task or workflow. If it fails, the task or workflow fails: a task makes no attempt and is not
+  retried, and a workflow starts no calls.
+- **Task output validation** runs after each successful attempt or call cache hit. A failure is
+  retried like a failed exit code, up to the task's `max_retries`, and is recorded with the retry
+  cause `output_validation_failed` in [execution metrics](/concepts/execution-metrics). Set
+  `retry_on_validation_failure: false` in `requirements` to fail the task on its first output
+  validation failure; retries for exit codes are unaffected. A result that fails output validation
+  is never written to the [call cache](/concepts/call-caching).
+- **Workflow output validation** runs before the workflow's outputs are written, so a run that fails
+  it has no `outputs.json`.
+
+[`sprocket validate`](/reference/cli/validate) does not evaluate validation blocks.
 
 ### How backends differ
 

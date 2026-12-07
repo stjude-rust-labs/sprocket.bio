@@ -203,6 +203,12 @@ its logs. Run totals distinguish:
 A retry count is not the same as an attempt count: the initial attempt is not a retry. See
 [Retries](/reference/cli/run#retries) for configuration.
 
+An attempt's `retry_cause.kind` is `unacceptable_exit_code` (with the exit `code`), `preempted`, or
+`output_validation_failed` for a WDL 1.4 task whose outputs failed
+[output validation](/concepts/execution-model#validation). `sprocket dev server metrics` shows these
+as `retried: unacceptable exit code <code>`, `retried: preempted`, and
+`retried: output validation failed`.
+
 ## Data movement
 
 The run summary reports bytes downloaded while localizing inputs and uploaded while delocalizing

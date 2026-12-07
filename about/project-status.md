@@ -35,7 +35,7 @@ The following are not covered by the executable's policy:
 - `sprocket dev` commands, including `/api/v1` while its server remains under `dev`, `module.json`
   and `module-lock.json` while module commands remain under `dev`, and test definitions while `test`
   remains under `dev`;
-- WDL 1.4 support and configuration marked experimental;
+- configuration keys and features explicitly documented as experimental or unstable;
 - the `wdl` and `wdl-*` Rust crates and any separately released Python bindings, which are governed
   separately (see [below](#executable-and-package-versions)); and
 - the `runs/` layout, `_latest`, task attempt directories, and the `sprocket.db` schema.

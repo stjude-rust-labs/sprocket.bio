@@ -171,6 +171,30 @@ back to a cgroup recording taken inside the task. It is enabled by default; set
 `cgroup_usage = false` to turn it off. Metadata always takes priority over the recording. See
 [Execution Metrics](/concepts/execution-metrics#cgroup-fallback) for requirements and limitations.
 
+## Preemptible instances
+
+The TES backend is the only backend that uses the WDL `preemptible` hint; the other backends ignore
+it. Set the hint to the number of preemptions a task can tolerate before it moves to a
+non-preemptible instance:
+
+```wdl
+hints {
+    preemptible: 3
+}
+```
+
+Sprocket requests a preemptible instance (`resources.preemptible`) from the TES server until the
+task has been preempted that many times, then resubmits it on a non-preemptible instance. A
+resubmission after a preemption does not use one of the task's `max_retries` retries. Preemptions
+are counted across every attempt of the task, including attempts started by `max_retries`. The
+default of `0` requests a non-preemptible instance.
+
+`preemptible` is a reserved hint in
+[WDL 1.4](https://github.com/openwdl/wdl/blob/wdl-1.4/SPEC.md#-preemptible), where a task can read
+its value as `task.preemptible`. Sprocket also honors it in earlier WDL versions, in the `hints`
+section (WDL 1.2 and 1.3) or the `runtime` section (WDL 1.0 and 1.1). A TES server may ignore the
+request or handle preemptions itself.
+
 ## GPU Support
 
 GPU acceleration is not currently supported by the TES backend. If your workflow requires GPU

@@ -55,6 +55,39 @@ monitors it, retries it when asked to, reuses a cached result when one is availa
 run in a provenance database alongside its outputs. See the
 [execution model](/concepts/execution-model) for the full picture.
 
+### Supported WDL versions
+
+Sprocket supports WDL 1.0 through [WDL 1.4](https://github.com/openwdl/wdl/blob/wdl-1.4/SPEC.md).
+Each document declares its version with a `version` statement. WDL 1.4 adds, among other changes:
+
+- **[Validation blocks](https://github.com/openwdl/wdl/blob/wdl-1.4/SPEC.md#-input-validation).**
+  An `input` or `output` section can end with a `validation` block of `condition: "message"` clauses
+  that check inputs before a task or workflow runs and outputs before they are exposed. See
+  [validation](/concepts/execution-model#validation) for how Sprocket runs them.
+- **[The unwrap operator](https://github.com/openwdl/wdl/blob/wdl-1.4/SPEC.md#unwrap-operator).**
+  `x!` converts an optional value to its non-optional type and fails if the value is `None`.
+- **New functions.** [`exists`](https://github.com/openwdl/wdl/blob/wdl-1.4/SPEC.md#exists) checks
+  whether a file or directory exists, and
+  [`list`](https://github.com/openwdl/wdl/blob/wdl-1.4/SPEC.md#-list) lists the contents of a
+  `Directory`.
+- **[String coercions](https://github.com/openwdl/wdl/blob/wdl-1.4/SPEC.md#string-to-primitive-coercion).**
+  A `String` coerces to `Int`, `Float`, or `Boolean`; an invalid value fails during evaluation.
+- **[Import forms](https://github.com/openwdl/wdl/blob/wdl-1.4/SPEC.md#-import-forms) and
+  [modules](https://github.com/openwdl/wdl/blob/wdl-1.4/modules/SPEC.md).** `import * from` and
+  `import { ... } from` bring tasks, workflows, structs, and enums into scope without a namespace,
+  and an unquoted source such as `openwdl/csvkit` imports from a module dependency. The
+  [`sprocket dev module`](/reference/cli/dev/module) commands and module file formats remain
+  experimental.
+- **[Multiple workflows](https://github.com/openwdl/wdl/blob/wdl-1.4/SPEC.md#wdl-documents).** A
+  document can define more than one workflow; choose one with
+  [`--target`](/concepts/inputs#targets).
+- **[The `preemptible` hint](https://github.com/openwdl/wdl/blob/wdl-1.4/SPEC.md#-preemptible).**
+  The hint sets how many preemptions a task tolerates before it moves to a non-preemptible instance.
+  The [TES backend](/reference/backends/tes#preemptible-instances) honors it.
+
+See the [WDL 1.4 changelog](https://github.com/openwdl/wdl/blob/wdl-1.4/CHANGELOG.md) for every
+change.
+
 ### Where to go next
 
 - [Installation](/getting-started/installation) — get the `sprocket` command line tool with

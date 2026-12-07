@@ -54,8 +54,9 @@ digest hashes the full contents. See
 
 ### Document
 
-A WDL source file or URL that declares a WDL version and can contain imports, structs, tasks, and a
-workflow. Sprocket can discover, analyze, and load a document together with its imported
+A WDL source file or URL that declares a WDL version and can contain imports, structs, tasks, and
+workflows. Before WDL 1.4, a document can define at most one workflow; from WDL 1.4, it can define
+any number. Sprocket can discover, analyze, and load a document together with its imported
 dependencies. See
 [Inputs and targets](/concepts/inputs).
 
@@ -112,8 +113,10 @@ diagnostics, navigation, references, renaming, formatting, semantic highlighting
 
 ### Module
 
-An experimental reusable WDL project described by `module.json`. Its resolved dependencies are
-recorded separately in `module-lock.json`. See
+A reusable WDL project described by `module.json`, as defined by the
+[WDL module specification](https://github.com/openwdl/wdl/blob/wdl-1.4/modules/SPEC.md). Its
+resolved dependencies are recorded separately in `module-lock.json`. WDL 1.4 documents import
+modules by name, and the experimental `sprocket dev module` command manages them. See
 [`sprocket dev module`](/reference/cli/dev/module).
 
 ### Orchestration engine
@@ -144,8 +147,8 @@ API rather than directly. See
 
 ### Retry
 
-Another attempt after a task fails. Configuration and a task's `maxRetries` value control how many
-retries Sprocket permits; `--disable-retries` disables them for one local run. See
+Another attempt after a task fails. Configuration and a task's `max_retries` (or `maxRetries`) value
+control how many retries Sprocket permits; `--disable-retries` disables them for one local run. See
 [Retries](/reference/cli/run#retries).
 
 ### Run
@@ -184,8 +187,9 @@ working-directory, environment, and command-line sources according to its
 ### Target
 
 The task or workflow selected for an operation such as running, validating, or generating an input
-template. Sprocket can often infer a run target from fully qualified inputs, a document's workflow,
-or its sole task; use `--target` when selection is ambiguous. See [Targets](/concepts/inputs).
+template. Sprocket can often infer a run target from fully qualified inputs, a document's only
+workflow, or its sole task; use `--target` when selection is ambiguous, such as when a WDL 1.4
+document defines more than one workflow. See [Targets](/concepts/inputs).
 
 ### Task
 

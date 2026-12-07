@@ -21,10 +21,12 @@ The task or workflow to run is chosen with the `--target` (`-t`) argument.
 sprocket run --target main example.wdl
 ```
 
-The argument is optional. With no inputs, Sprocket infers the target from the document; with inputs,
-it is required unless every input key is already prefixed with the target's name. When `--target` is
-supplied, Sprocket prepends it to any unqualified input key, in files and on the command line alike.
-See [Inputs and targets](/concepts/inputs#targets) for the details.
+The argument is optional. With no inputs, Sprocket infers the target when the document defines
+exactly one workflow, or no workflow and exactly one task; otherwise, such as for a WDL 1.4 document
+that defines more than one workflow, `--target` is required. With inputs, it is required unless
+every input key is already prefixed with the target's name. When `--target` is supplied, Sprocket
+prepends it to any unqualified input key, in files and on the command line alike. See
+[Inputs and targets](/concepts/inputs#targets) for the details.
 
 ## Inputs
 
@@ -44,7 +46,8 @@ run.
 
 ## Retries
 
-A task can request retries through `runtime.maxRetries` or `requirements.maxRetries`. The
+A task can request retries through `max_retries` in its `requirements` section (WDL 1.2 and later,
+which also accepts the `maxRetries` alias) or `maxRetries` in its `runtime` section. The
 `run.task.retries` configuration setting provides the default when a task does not specify one, and
 `server.engine.task.retries` is the equivalent setting for
 [`sprocket dev server`](/reference/cli/dev/server):
@@ -59,10 +62,15 @@ retries = 2
 
 The accepted values are `"default"` (Sprocket's own default) or an integer from `0` through `99`.
 Setting the value to `0` only changes the default; a task can still request retries with its own
-`maxRetries` value.
+`max_retries` value.
+
+In WDL 1.4, a task whose outputs fail its output `validation` block is retried like any other failed
+attempt, unless the task sets `retry_on_validation_failure: false` in its `requirements` section.
+A task that fails input validation never starts an attempt and is not retried. See
+[Validation](/concepts/execution-model#validation).
 
 Pass `--disable-retries` to disable retries for every task in one run. This flag takes precedence
-over both `run.task.retries` and a task's `maxRetries` value.
+over both `run.task.retries` and a task's `max_retries` value.
 
 ## Output directory
 
