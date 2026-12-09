@@ -38,7 +38,7 @@ Diagnostic exceptions allow individual validation or lint rules to be ignored in
 Given the following WDL document:
 
 ```wdl
-version 1.1
+version 1.4
 
 workflow example {
   input {
@@ -60,7 +60,7 @@ The comments can either be applied to the entire document:
 ```wdl
 #@ except: UnusedInput
 
-version 1.1
+version 1.4
 
 workflow example {
   input {
@@ -72,7 +72,7 @@ workflow example {
 Or on individual items:
 
 ```wdl
-version 1.1
+version 1.4
 
 #@ except: UnusedInput
 workflow example {
@@ -147,7 +147,10 @@ To ignore the baseline for a single run (e.g., to see the full set of diagnostic
 
 If the baseline contains entries that no longer match any diagnostic in the current run — for
 example, because the underlying code was fixed — `sprocket check` fails and reports the stale
-entries with a suggestion to regenerate the baseline.
+entries with a suggestion to regenerate the baseline. Entries for lint rules are skipped when
+running `sprocket check` without `--lint`, and entries for rules disabled in configuration or with
+`--off` are skipped as well, so they are not reported as stale. Adding an inline `#@ except:`
+directive for a baselined diagnostic can still require regenerating the baseline.
 
 ### Editor integration
 

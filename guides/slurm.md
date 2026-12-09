@@ -165,7 +165,7 @@ rest of the task options in the
 Create a file called `hello.wdl`:
 
 ```wdl
-version 1.3
+version 1.4
 
 task say_hello {
     input {
@@ -281,8 +281,9 @@ apptainer pull /shared/containers/ubuntu_latest.sif docker://ubuntu:latest
 ### Provenance database
 
 The `sprocket.db` SQLite database lives in the output directory and records every run, task, and
-session. SQLite works over shared filesystems, but for heavily concurrent workloads, back up the
-database regularly. See the [provenance tracking](/concepts/provenance) documentation for details.
+session. SQLite requires reliable file locking on the shared filesystem; under heavy concurrency,
+writes may contend and slow down while Sprocket retries locked transactions, so back up the database
+regularly. See the [provenance tracking](/concepts/provenance) documentation for details.
 
 ### Failure mode
 

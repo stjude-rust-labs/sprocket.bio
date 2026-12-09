@@ -153,6 +153,11 @@ entry is _invalidated_.
 Sprocket will log a message indicating which of the above have been modified when it detects a
 change.
 
+Results that fail WDL 1.4 output [validation](/concepts/execution-model#validation) are not cached.
+If an existing cache entry fails output validation (for example, after a validation clause is added
+to a task), Sprocket treats it as a validation failure and runs the task on retry instead of reusing
+the cached entry.
+
 ## Cache exclusion options
 
 ::: warning Warning

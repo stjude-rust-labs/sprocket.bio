@@ -21,10 +21,12 @@ The task or workflow to run is chosen with the `--target` (`-t`) argument.
 sprocket run --target main example.wdl
 ```
 
-The argument is optional. With no inputs, Sprocket infers the target from the document; with inputs,
-it is required unless every input key is already prefixed with the target's name. When `--target` is
-supplied, Sprocket prepends it to any unqualified input key, in files and on the command line alike.
-See [Inputs and targets](/concepts/inputs#targets) for the details.
+The argument is optional. With no inputs, Sprocket infers the target if the document contains a
+single workflow, or a single task and no workflow; otherwise (including WDL 1.4 documents with
+multiple workflows), `--target` is required. With inputs, it is required unless every input key is
+already prefixed with the target's name. When `--target` is supplied, Sprocket prepends it to any
+unqualified input key, in files and on the command line alike. See
+[Inputs and targets](/concepts/inputs#targets) for the details.
 
 ## Inputs
 
@@ -42,9 +44,28 @@ prefix, [array inputs](/concepts/inputs#array-inputs), and a worked example. The
 [guided tour](/getting-started/guided-tour#running-tasks-and-workflows) walks through a complete
 run.
 
+### Input help
+
+Passing `--help` (or `-h`) together with a WDL document appends the selected target's required
+inputs and their types to the help output:
+
+```shell
+sprocket run --help example.wdl
+```
+
+```txt
+Required Inputs for `main`:
+  main.name=<String>
+```
+
+Target inference follows the same rules as running with no inputs. Pass `--target` to inspect a
+specific task or workflow (which also omits the target prefix from the listed input names). When a
+document has multiple candidate targets, the output lists the available workflows and tasks instead.
+
 ## Retries
 
-A task can request retries through `runtime.maxRetries` or `requirements.maxRetries`. The
+A task can request retries through `max_retries` in its `requirements` section (WDL 1.2 and later,
+which also accepts the `maxRetries` alias) or `maxRetries` in its `runtime` section. The
 `run.task.retries` configuration setting provides the default when a task does not specify one, and
 `server.engine.task.retries` is the equivalent setting for
 [`sprocket dev server`](/reference/cli/dev/server):
@@ -59,10 +80,17 @@ retries = 2
 
 The accepted values are `"default"` (Sprocket's own default) or an integer from `0` through `99`.
 Setting the value to `0` only changes the default; a task can still request retries with its own
-`maxRetries` value.
+`max_retries` value.
 
-Pass `--disable-retries` to disable retries for every task in one run. This flag takes precedence
-over both `run.task.retries` and a task's `maxRetries` value.
+In WDL 1.4, failing a task's output `validation` block triggers a retry just like a failed exit code
+unless the task sets `retry_on_validation_failure: false` in `requirements`. Input validation
+failures fail the task before any attempt starts and are not retried. See
+[Validation](/concepts/execution-model#validation).
+
+Pass `--disable-retries` to force `max_retries` to `0` for every task in a run, overriding both
+`run.task.retries` and task-level `max_retries` settings for exit-code and output validation
+failures alike. On the TES backend, preempted tasks are still resubmitted up to their `preemptible`
+limit; see [Preemptible instances](/reference/backends/tes#preemptible-instances).
 
 ## Output directory
 

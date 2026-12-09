@@ -52,6 +52,11 @@ reorder_sections = true
 upgrade_deprecations = true
 ```
 
+Blank lines separating items are preserved in `output`, `requirements`, `runtime`, and `hints`
+sections, in `input` sections unless `sort_inputs` is enabled, and between imports unless
+`sort_imports` is enabled. Blank lines inside `if`/`then`/`else` expressions, array literals, and
+import member lists are removed.
+
 ## Input formatting
 
 ::: info Note

@@ -55,6 +55,11 @@ monitors it, retries it when asked to, reuses a cached result when one is availa
 run in a provenance database alongside its outputs. See the
 [execution model](/concepts/execution-model) for the full picture.
 
+### Supported WDL versions
+
+Sprocket supports WDL 1.0 through [WDL 1.4](https://github.com/openwdl/wdl/blob/wdl-1.4/SPEC.md).
+Each document declares its version with a `version` statement.
+
 ### Where to go next
 
 - [Installation](/getting-started/installation) — get the `sprocket` command line tool with

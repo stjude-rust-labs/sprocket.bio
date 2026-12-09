@@ -20,21 +20,24 @@ command line instead of calling the API directly, see
 
 ### Server
 
-- `GET /api/v1/info` - Get server metadata.
+- `GET /api/v1/info` - Get server metadata, including `failure_mode` (`slow` or `fast`),
+  `output_dir`, and shutdown `state` (`running`, `draining`, or `canceling`).
 
 ### Runs
 
 Runs represent individual workflow executions.
 
-- `POST /api/v1/runs` - Submit a new workflow.
-- `GET /api/v1/runs` - List all runs. Supports optional `?status=` filter (e.g., `?status=running`).
+- `POST /api/v1/runs` - Submit a new workflow. Returns `503 Service Unavailable` while the server
+  is shutting down.
+- `GET /api/v1/runs` - List runs. Supports [pagination](#pagination) and an optional `?status=`
+  filter (e.g., `?status=running`).
 - `GET /api/v1/runs/{uuid}` - Get run details, including the execution `backend` the run used.
 - `POST /api/v1/runs/{uuid}/cancel` - Cancel a running workflow.
 - `GET /api/v1/runs/{uuid}/outputs` - Get run outputs.
 - `GET /api/v1/runs/{uuid}/metrics` - Get attempts, timing, constraints, retry causes, data movement,
   and available resource utilization for a run.
-- `GET /api/v1/runs/{uuid}/tasks` - List a run's tasks. Supports pagination and an optional
-  `?status=` filter.
+- `GET /api/v1/runs/{uuid}/tasks` - List a run's tasks. Supports [pagination](#pagination) and an
+  optional `?status=` filter.
 - `GET /api/v1/runs/{uuid}/tasks/counts` - Get per-status task counts for a run.
 
 ### Sessions
@@ -43,16 +46,18 @@ Sessions group related workflow submissions. Each `sprocket run` invocation crea
 while a running `sprocket dev server start` instance creates a single session at startup that is
 shared by all workflows submitted to it.
 
-- `GET /api/v1/sessions` - List sessions.
+- `GET /api/v1/sessions` - List sessions. Supports [pagination](#pagination).
 - `GET /api/v1/sessions/{uuid}` - Get session details.
 
 ### Tasks
 
 Tasks represent individual task executions within a workflow run.
 
-- `GET /api/v1/tasks` - List tasks.
+- `GET /api/v1/tasks` - List tasks. Supports [pagination](#pagination) and optional `?run_uuid=` and
+  `?status=` filters.
 - `GET /api/v1/tasks/{name}` - Get task details.
-- `GET /api/v1/tasks/{name}/logs` - Get task logs.
+- `GET /api/v1/tasks/{name}/logs` - Get task logs. Supports [pagination](#pagination) and an
+  optional `?source=` filter.
 
 Task responses include the task's fully qualified WDL call ID, zero-based attempt number, resolved
 execution constraints, retry cause, scheduler submission time, and available resource utilization.
@@ -62,6 +67,18 @@ submitted.
 The constraints include the resolved retry policy and curated `preemptible`, `max_cpu`, and
 `max_memory` hints. See [Execution Metrics](/concepts/execution-metrics) for field semantics and
 collection sources.
+
+### Pagination
+
+List endpoints use cursor-based pagination with two query parameters:
+
+- `limit` - Number of records to return, from `1` to `1000` (default: `100`).
+- `next_token` - Opaque cursor string from the previous response's `next_token` field.
+
+Omit `next_token` for the first page. If more records remain, the response includes `next_token`;
+pass that value back unchanged alongside the same filter parameters to request the next page, and
+stop when `next_token` is omitted. Out-of-range `limit` values and invalid tokens (including
+numeric offset tokens from earlier Sprocket versions) return `400 Bad Request`.
 
 ### Example usage
 
@@ -99,8 +116,11 @@ curl -X POST http://localhost:8080/api/v1/runs \
 # Get run details
 curl http://localhost:8080/api/v1/runs/{run_uuid}
 
-# List all running workflows
-curl http://localhost:8080/api/v1/runs?status=running
+# List the first page of running workflows
+curl "http://localhost:8080/api/v1/runs?status=running&limit=50"
+
+# Fetch the next page using `next_token` from the previous response
+curl "http://localhost:8080/api/v1/runs?status=running&limit=50&next_token=<token>"
 
 # Get execution metrics for one run
 curl http://localhost:8080/api/v1/runs/{run_uuid}/metrics

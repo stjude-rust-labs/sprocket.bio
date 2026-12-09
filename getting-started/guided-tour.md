@@ -199,10 +199,10 @@ Individual tasks and workflows can be run with the `sprocket run` subcommand.
 sprocket run example.wdl
 ```
 
-We didn't tell Sprocket which task or workflow to run, so it inferred one: our document defines a
-workflow, and a workflow is selected when one exists. (If the document held several tasks and no
-workflow, Sprocket would report that the target is ambiguous and ask for `--target`.) After a few
-seconds, you'll see `sprocket` return an error.
+We didn't tell Sprocket which task or workflow to run, so it inferred one: our document defines
+exactly one workflow, which Sprocket selects. If the document held several tasks and no workflow, or
+more than one workflow, Sprocket would report that the target is ambiguous and ask for `--target`.
+After a few seconds, you'll see `sprocket` return an error.
 
 ```txt
 error: failed to validate the inputs to workflow `main`

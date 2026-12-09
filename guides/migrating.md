@@ -7,10 +7,11 @@ description: "How Cromwell and miniwdl commands, inputs, output directories, con
 
 ## Migrating from Cromwell or miniwdl
 
-Sprocket runs WDL 1.0 and later workflows and reads the JSON input files used by
-[Cromwell](https://cromwell.readthedocs.io/) and [miniwdl](https://miniwdl.readthedocs.io/). Moving
-an existing pipeline to Sprocket means updating your CLI commands, rewriting engine settings in
-`sprocket.toml`, and adjusting any wrapper scripts that read run directories or metadata.
+Sprocket runs WDL 1.0 through [WDL 1.4](https://github.com/openwdl/wdl/blob/wdl-1.4/SPEC.md)
+workflows and reads the JSON input files used by [Cromwell](https://cromwell.readthedocs.io/) and
+[miniwdl](https://miniwdl.readthedocs.io/). Moving an existing pipeline to Sprocket means updating
+your CLI commands, rewriting engine settings in `sprocket.toml`, and adjusting any wrapper scripts
+that read run directories or metadata.
 
 ### Checking existing WDL
 
@@ -70,6 +71,12 @@ that file (like miniwdl, unlike Cromwell's working-directory resolution), while 
 command-line `key=value` arguments resolve against the current working directory. See
 [inputs and targets](/concepts/inputs) for array inputs and target inference.
 
+For paths written directly in WDL source, Sprocket applies the WDL 1.4 resolution rules across all
+supported WDL versions: a relative `File` or `Directory` path in a workflow resolves against the
+directory of the document containing the expression, so imported tasks and subworkflows receive
+paths relative to the calling document. Check migrated workflows that pass relative paths to
+imported tasks; see [workflow evaluation](/concepts/execution-model#workflow-evaluation).
+
 Cromwell's per-run workflow options file (`-o options.json`) has no direct counterpart. Pass per-run
 flags to `sprocket run` or put persistent settings in `sprocket.toml`.
 
@@ -113,7 +120,7 @@ and `--config`; see [configuration](/concepts/configuration) and the
 | `miniwdl configure` | [`sprocket config resolve`](/reference/cli/config) (`sprocket config default` prints defaults) |
 | `workflow_failure_mode` (Cromwell) | `run.fail = "slow"` (default, like `NoNewCalls`) waits for running tasks; `"fast"` cancels them (`ContinueWhilePossible` has no equivalent) |
 | `default_runtime_attributes` container (Cromwell), `[task_runtime] defaults` (miniwdl) | `run.task.container` (defaults to `"ubuntu:latest"`) |
-| Default `maxRetries` in runtime defaults | `run.task.retries` (`--disable-retries` disables retries for one run) |
+| Default `maxRetries` in runtime defaults | `run.task.retries` (`--disable-retries` sets `max_retries` to `0` for one run) |
 | Automatic clamping of `cpu` / `memory` to host limits (miniwdl) | Errors by default (`"deny"`); set `run.task.cpu_limit_behavior` and `run.task.memory_limit_behavior` to `"try_with_max"` to clamp |
 | `concurrent-job-limit` (Cromwell), `[scheduler] task_concurrency` (miniwdl) | No global running-job cap: Docker and Local schedule by host CPU and memory, `run.workflow.scatter.concurrency` caps elements per scatter, and Slurm, LSF, or the TES server enforce remote job limits (backend `max_concurrency` only throttles submission or API calls) |
 

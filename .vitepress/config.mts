@@ -8,7 +8,7 @@ import { dirname, join } from 'node:path';
 import { redirects } from "./redirects.mts";
 
 // The current Sprocket release, shown in the nav and used on the homepage.
-const sprocketVersion = "0.34.1";
+const sprocketVersion = "0.35.0";
 
 const grammarUrl = "https://raw.githubusercontent.com/stjude-rust-labs/sprocket-vscode/refs/heads/main/syntaxes/wdl.tmGrammar.json";
 
@@ -281,6 +281,7 @@ export default defineConfigWithTheme<SprocketThemeConfig>({
             collapsed: true,
             items: [
               { text: "dev doc", link: "/reference/cli/dev/doc", docFooterText: "Commands &gt; Experimental &gt; dev doc" },
+              { text: "dev flowchart", link: "/reference/cli/dev/flowchart", docFooterText: "Commands &gt; Experimental &gt; dev flowchart" },
               { text: "dev lock", link: "/reference/cli/dev/lock", docFooterText: "Commands &gt; Experimental &gt; dev lock" },
               { text: "dev module", link: "/reference/cli/dev/module", docFooterText: "Commands &gt; Experimental &gt; dev module" },
               { text: "dev server", link: "/reference/cli/dev/server", docFooterText: "Commands &gt; Experimental &gt; dev server" },

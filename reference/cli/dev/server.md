@@ -73,6 +73,8 @@ allowed_urls = ["https://raw.githubusercontent.com/"]
 allowed_origins = ["http://localhost:3000"]
 max_concurrent_runs = 500
 orphan_timeout_minutes = 5
+# Optional deadline (in minutes) before canceling running tasks during slow shutdown:
+# shutdown_timeout_minutes = 30
 
 [server.database]
 url = "sqlite://sprocket.db"
@@ -94,8 +96,26 @@ output_dir = "./out"
 | `max_concurrent_runs` | Integer | None | Maximum concurrent workflow executions |
 | `database.url` | String | None | Database path. When omitted, defaults to `sprocket.db` within the output directory. When provided, relative paths resolve from the current working directory (not the output directory). |
 | `orphan_timeout_minutes` | Integer | `5` | Minutes without a server heartbeat before its active runs are marked `orphaned`; must be at least `1` |
+| `shutdown_timeout_minutes` | Integer | None | Minutes to wait after a shutdown signal for running tasks to finish before canceling them; must be at least `1` when set. Unset waits for a second signal. Has no effect when `engine.fail = "fast"`. |
 | `engine.output_dir` | Path | `"./out"` | Directory for workflow outputs |
 | `engine` | Object | `{}` | Engine configuration (see execution backends) |
+
+## Graceful shutdown
+
+When the server receives `SIGINT` or `SIGTERM` on Unix (or Ctrl+C on Windows), it stops accepting
+new submissions (`POST /api/v1/runs` returns `503 Service Unavailable`) and shuts down active runs
+according to `[server.engine] fail`:
+
+- **`fail = "slow"` (default):** The first signal transitions the server to `draining`, canceling
+  queued work while waiting for currently running tasks to finish. A second signal — or reaching
+  `server.shutdown_timeout_minutes`, if set — transitions to `canceling` and cancels running tasks.
+- **`fail = "fast"`:** The first signal transitions directly to `canceling` and cancels running
+  tasks immediately (`shutdown_timeout_minutes` has no effect).
+
+Gracefully canceled runs finish with status `canceled`. Sending another signal while the server is
+already `canceling` exits immediately without waiting for cleanup; any unfinished runs may then be
+marked `orphaned` after `orphan_timeout_minutes`. Clients can check the current shutdown `state`
+(`running`, `draining`, or `canceling`) via [`GET /api/v1/info`](/reference/rest-api#server).
 
 ## Managing runs
 

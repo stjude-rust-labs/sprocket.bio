@@ -169,7 +169,7 @@ const steps = ref([
   {
     label: "Write",
     lang: "wdl",
-    code: `version 1.3
+    code: `version 1.4
 
 task say_hello {
     input {
@@ -190,7 +190,7 @@ task say_hello {
 }`,
     html: null,
     notes: [
-      { match: "version 1.3", text: "Declares which version of WDL the document uses." },
+      { match: "version 1.4", text: "Declares which version of WDL the document uses." },
       { match: "String greeting", text: "A typed input. The Run step sets it with `greeting=\"Hello\"`." },
       { match: "command <<<", text: "The command is just a Bash script, run inside the task's container." },
       { match: "~{greeting}", text: "`~{…}` places a value into the command." },

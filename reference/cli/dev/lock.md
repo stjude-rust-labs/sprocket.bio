@@ -23,7 +23,7 @@ use it, then the execution engine will use the image map contained in the lock f
 image values at runtime.
 
 The goal of this functionality is to help users comply with the guidance in the
-[specification](https://github.com/openwdl/wdl/blob/wdl-1.3/SPEC.md#container) to use the most specific URI to refer to
+[specification](https://github.com/openwdl/wdl/blob/wdl-1.4/SPEC.md#container) to use the most specific URI to refer to
 containers, typically the digest, while allowing users and developers to continue using the human-readable tag values
 (e.g., `ubuntu:latest`) in their source. This functionality can also help ensure a level of consistency across runs for
 a cohort by "locking" the container values to immutable checksums, rather than mutable tags that are commonly utilized

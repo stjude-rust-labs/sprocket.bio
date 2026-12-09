@@ -2,7 +2,7 @@
 description: "Install the sprocket-bio package from PyPI to parse and analyze WDL documents programmatically from Python."
 ---
 
-<!-- Sources: https://pypi.org/project/sprocket-bio/ (0.33.0), https://github.com/stjude-rust-labs/sprocket@v0.33.0 (python/sprocket_bio) -->
+<!-- Sources: https://pypi.org/project/sprocket-bio/ (0.35.0), https://github.com/stjude-rust-labs/sprocket@v0.35.0 (python/sprocket_bio) -->
 
 # Python Bindings
 
@@ -30,9 +30,11 @@ common platforms and Python versions. If you install `sprocket-bio` on a platfor
 a precompiled wheel, you will need the latest stable release of the
 [Rust compiler](https://rust-lang.org/) in order to build from source.
 
-Release 0.33.0 ships wheels for CPython 3.10 through 3.15 (including the free-threaded builds) and
-PyPy 3.11, covering macOS on x86-64 and Apple silicon, `manylinux` and `musllinux` on x86-64 and
-aarch64, and Windows on x86-64 and ARM64.
+Release 0.35.0 ships wheels for CPython 3.10 through 3.14 on macOS (x86-64 and Apple silicon), Linux
+(`manylinux` and `musllinux` on x86-64 and aarch64), and Windows (x86-64, plus ARM64 for CPython
+3.12 through 3.14), as well as Linux wheels for free-threaded CPython 3.14, CPython 3.15 (standard
+and free-threaded), and PyPy 3.11 and 3.12. See the
+[PyPI files page](https://pypi.org/project/sprocket-bio/#files) for the current list.
 
 ### Supported Python versions
 
