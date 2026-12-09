@@ -3,7 +3,7 @@ title: "`sprocket completions`"
 description: "Reference for the sprocket completions command and how to enable shell completions for Sprocket."
 ---
 
-<!-- Sources: `sprocket completions --help` from Sprocket v0.34.1 (57a8282bd) -->
+<!-- Sources: `sprocket completions --help` from Sprocket v0.35.0 (8dc728bce) -->
 
 ## `sprocket completions`
 

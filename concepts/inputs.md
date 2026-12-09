@@ -3,7 +3,7 @@ title: Inputs and Targets
 description: "How Sprocket resolves the target to run and the inputs it receives, including key=value pairs, input files, and array inputs."
 ---
 
-<!-- Sources: `sprocket run --help`, `sprocket validate --help`, and `sprocket dev server submit --help` from Sprocket v0.34.1+59 (3bff25f4d) -->
+<!-- Sources: `sprocket run --help`, `sprocket validate --help`, and `sprocket dev server submit --help` from Sprocket v0.35.0 (8dc728bce) -->
 
 ## Inputs and Targets
 

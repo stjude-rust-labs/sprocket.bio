@@ -162,13 +162,15 @@ usage means metadata read through `resource_usage_metadata`.
 
 The recording needs:
 
-- `/bin/sh` in the container;
+- `/bin/sh` in the container (if an image lacks `/bin/sh`, set `cgroup_usage = false` so Sprocket
+  runs the task with its configured shell instead);
 - a private, task-scoped cgroup v2 namespace; and
-- readable `cpu.stat` and `memory.peak` files.
+- readable `cpu.stat`, `memory.peak`, or both.
 
-When any of these is missing, the attempt reports no fallback usage and the task still runs
-normally. The recording is stored outside the task's work directory and does not affect call-cache
-keys:
+Sprocket records whichever counters are readable (for example, reporting CPU time when `memory.peak`
+is unavailable). When cgroup v2 or both counter files are missing, the attempt reports no fallback
+usage and the task still runs normally. The recording is stored outside the task's work directory
+and does not affect call-cache keys:
 
 - Docker Swarm writes it under the attempt directory.
 - TES uploads it to a `usage-<n>/` directory beside the task's outputs, where it may remain.

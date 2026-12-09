@@ -15,7 +15,7 @@ when checking WDL, see
 
 ### Usage
 
-Sprocket 0.34.1 supports these forms:
+Sprocket 0.35.0 supports these forms:
 
 ```txt
 sprocket explain <RULE>
@@ -59,6 +59,9 @@ Ensures that imports are placed between the version statement and any document i
 
 All import statements should follow the WDL version declaration with one empty line between the version and the first import statement.
 
+Configuration: [check.rules.ImportPlacement]
+  severity (default: "warning"): The severity of the rule's diagnostics: `off`, `note` or `warning`.
+
 Examples:
 ```wdl
 version 1.2
@@ -100,7 +103,6 @@ Available tags:
   - Performance
   - Portability
   - Sorting
-  - Spacing
   - SprocketCompatibility
   - Style
 ```

@@ -242,8 +242,12 @@ The entire output directory is designed to be portable:
 Both `sprocket run` and `sprocket dev server` share the same execution engine and can operate on the
 same output directory simultaneously:
 
-- The SQLite WAL mode enables concurrent access.
+- SQLite uses the `PERSIST` rollback journal mode with a 30-second lock-wait timeout, and Sprocket
+  retries locked writes during session, run, task, and index updates.
 - Database locks are held briefly (milliseconds per transaction).
+- Concurrent runs targeting the same `--index-on` path take turns updating the index and replace
+  symlinks atomically on Unix (on Windows, directory symlinks may briefly be absent during
+  replacement).
 - A workflow submitted via CLI is immediately visible to the server.
 - All workflows share the same database regardless of submission method.
 
@@ -297,9 +301,11 @@ The output directory is self-contained: backing up the entire `out/` directory (
 all paths in the database and all symlinks are relative, a backup can be restored to any location
 without reconfiguration.
 
-When backing up a live system, be aware that SQLite WAL mode uses auxiliary files (`sprocket.db-wal`
-and `sprocket.db-shm`). For a consistent backup, either stop active workflows first, or use SQLite's
-[backup API](https://www.sqlite.org/backup.html) to safely copy the database while it is in use.
+When backing up a live system, be aware that SQLite `PERSIST` journal mode keeps a rollback journal
+file (`sprocket.db-journal`) beside the database, and a running `sprocket dev server` writes
+periodic heartbeats even when idle. For a consistent backup of the output directory, stop all active
+workflows and any server using it first; to back up `sprocket.db` alone while in use, use SQLite's
+[backup API](https://www.sqlite.org/backup.html).
 
 ### Preserving the `runs/` directory
 

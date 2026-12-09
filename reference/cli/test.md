@@ -40,16 +40,17 @@ The root of each YAML file should be populated with a YAML mapping of exact matc
 any WDL tasks or workflows defined in the corresponding WDL source. Each entrypoint (task or
 workflow) can appear up to once in the root, but may have any number of tests associated with it.
 Tests are defined as a sequence beneath the entrypoint name where sequence elements are delimited
-with a hyphen (`-`) and each test must have a `name: <your test name here>`. Inputs are defined as a
-mapping of WDL input names to sequences of values. Inputs must be specified as sequences, even if
-the sequence only contains one element; if the sequence has multiple elements, they will be
-combinatorially expanded with all the other input sequences. This is referred to as an "input
-matrix" and allows for a large number of individual WDL executions to be run as a single test. For
-example:
+with a hyphen (`-`) and each test must have a `name: <your_test_name>`. Test names must be
+non-empty and contain only ASCII letters, digits, hyphens (`-`), and underscores (`_`). Inputs are
+defined as a mapping of WDL input names to sequences of values. Inputs must be specified as
+sequences, even if the sequence only contains one element; if the sequence has multiple elements,
+they will be combinatorially expanded with all the other input sequences. This is referred to as an
+"input matrix" and allows for a large number of individual WDL executions to be run as a single
+test. For example:
 
 ```yaml
 bam_to_fastq:
-  - name: kitchen sink
+  - name: kitchen_sink
     inputs:
       bam:
         - bams/Aligned.sortedByCoord.chr9_chr22.bam
@@ -80,7 +81,7 @@ bam_to_fastq:
         - kitchen_sink_test
 ```
 
-This is a single test named "kitchen sink" which defines an input matrix that gets expanded into 96
+This is a single test named `kitchen_sink` which defines an input matrix that gets expanded into 96
 individual WDL executions, all of which have a unique set of inputs and run in parallel!
 
 > 96 executions come from the cartesian product of each input sequence (`3*2*2*2*2*2*1=96`).
@@ -104,14 +105,14 @@ satisfies it.
 
 ```yaml
 validate_flag_filter: # this is a workflow
-  - name: valid FlagFilter
+  - name: valid_flag_filter
     inputs:
       flags:
         - include_if_all: "3"
           exclude_if_any: "0xF04"
           include_if_any: "03"
           exclude_if_all: "4095"
-  - name: invalid FlagFilter
+  - name: invalid_flag_filter
     inputs:
       flags:
         - include_if_all: "3"
@@ -128,14 +129,14 @@ exclusive.
 
 ```yaml
 validate_string_is_12bit_int: # this is a task
-  - name: valid numbers
+  - name: valid_numbers
     inputs:
       number:
         - "5" # decimal
         - "0x9AF" # hexadecimal
         - "01" # octal
         - "4095" # decimal
-  - name: invalid numbers
+  - name: invalid_numbers
     inputs:
       number:
         - "0x1000" # too many bits
@@ -150,8 +151,8 @@ validate_string_is_12bit_int: # this is a task
 ```
 
 Assertions are shared by all executions of a test. In the example above, there are 4 executions
-defined for the `validate_string_is_12bit_int::valid numbers` test. This test is considered passed
-if all 4 of those executions evaluate with an exit code of `0`. The `invalid numbers` test contains
+defined for the `validate_string_is_12bit_int::valid_numbers` test. This test is considered passed
+if all 4 of those executions evaluate with an exit code of `0`. The `invalid_numbers` test contains
 7 executions, and every one of those executions must exit with a code of `42` for the test to be
 considered a success.
 
@@ -162,7 +163,7 @@ task's STDOUT/STDERR stream. For example:
 
 ```yaml
 validate_string_is_12bit_int:
-  - name: too big decimal fails
+  - name: too_big_decimal_fails
     inputs:
       number:
         - "4096"
@@ -183,7 +184,7 @@ assertions, output assertions are expected to pass for every execution of a test
 
 ```yaml
 read_group_to_string:
-  - name: valid read groups
+  - name: valid_read_groups
     inputs:
       read_group:
         - ID: R1
@@ -383,7 +384,7 @@ to be located. This means that your test YAML can live near the WDL source it is
 fixtures remain isolated relative to the workspace root, preventing clutter in your source
 directories.
 
-Let's return to the "kitchen sink" example test defined earlier: one of the inputs sections looks
+Let's return to the `kitchen_sink` example test defined earlier: one of the inputs sections looks
 like:
 
 ```yaml
@@ -415,7 +416,7 @@ produce a useful test matrix:
 
 ```yaml
 bam_coverage:
-  - name: this will not work
+  - name: this_will_not_work
     inputs:
       bam:
         - bams/test.bam
@@ -443,7 +444,7 @@ we could re-write to look like:
 
 ```yaml
 bam_coverage:
-  - name: this will work
+  - name: this_will_work
     inputs:
       $samples:
         bam:
@@ -471,7 +472,7 @@ tags that can be toggled from the command line when executing tests. For example
 
 ```yaml
 build_bwa_db:
-  - name: build reference
+  - name: build_reference
     tags: [ reference, slow ]
     inputs:
       reference_fasta:
@@ -492,11 +493,13 @@ run.
 
 ### Investigating tests
 
-By default, Sprocket will clean up all the files created by successful test executions. The
-individual executions which fail their assertions will remain on disk to enable investigating why
-the test did not match expectations. If you instead want Sprocket to remove _all_ test files at the
-end of a run, you can use the `--clean-all` flag. Conversely, if you wish to _keep_ all files
-created, including those created by successful tests, you can use the `--no-clean` flag.
+Each test runs in its own isolated UUID-named directory under the run directory (`<workspace>/test/runs`
+by default), so WDL files with the same basename do not collide. By default, Sprocket cleans up all
+the files created by successful test executions. The individual executions which fail their
+assertions remain on disk to enable investigating why the test did not match expectations. If you
+instead want Sprocket to remove _all_ test files at the end of a run, you can use the `--clean-all`
+flag. Conversely, if you wish to _keep_ all files created, including those created by successful
+tests, you can use the `--no-clean` flag.
 
 ### Generating a test schema
 
