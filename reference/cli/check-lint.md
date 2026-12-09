@@ -38,7 +38,7 @@ Diagnostic exceptions allow individual validation or lint rules to be ignored in
 Given the following WDL document:
 
 ```wdl
-version 1.1
+version 1.4
 
 workflow example {
   input {
@@ -60,7 +60,7 @@ The comments can either be applied to the entire document:
 ```wdl
 #@ except: UnusedInput
 
-version 1.1
+version 1.4
 
 workflow example {
   input {
@@ -72,7 +72,7 @@ workflow example {
 Or on individual items:
 
 ```wdl
-version 1.1
+version 1.4
 
 #@ except: UnusedInput
 workflow example {
