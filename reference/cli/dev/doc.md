@@ -143,7 +143,7 @@ file's dedicated page. For example:
 ##
 ## This is a paragraph with **bolding**, _italics_, and `code` formatting.
 
-version 1.3
+version 1.4
 
 workflow foo {}
 ```

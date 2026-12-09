@@ -3,7 +3,7 @@ title: Neovim
 description: "Set up WDL language support in Neovim with the sprocket.nvim plugin, including LSP features, commands, and configuration."
 ---
 
-<!-- Sources: https://github.com/stjude-rust-labs/sprocket.nvim@5bcd86d57b8264e2d6854c29d9d7177ecc3a7322 -->
+<!-- Sources: https://github.com/stjude-rust-labs/sprocket.nvim@5bcd86d57b8264e2d6854c29d9d7177ecc3a7322, https://github.com/stjude-rust-labs/sprocket.nvim/blob/7d94d0c17c861549f1900a1b4c208be6cf6139a8/syntax/wdl.vim (WDL 1.4 keywords) -->
 
 ## Neovim
 
@@ -15,7 +15,7 @@ The plugin includes:
 
 * **LSP integration.** Completions, diagnostics, hover documentation, go-to-definition, and
   references powered by Sprocket.
-* **Syntax highlighting.** WDL 1.0 through 1.3, via Vim regex patterns.
+* **Syntax highlighting.** WDL 1.0 through 1.4, via Vim regex patterns.
 * **Document formatting.** Format WDL files on save or on demand, through the language server or the
   [`sprocket format`](/reference/cli/format) command.
 * **Commands.** Validate, lint, and format files without leaving Neovim.

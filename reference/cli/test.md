@@ -502,7 +502,8 @@ created, including those created by successful tests, you can use the `--no-clea
 
 `sprocket test schema` prints a [JSON schema](https://json-schema.org) for Sprocket test definition
 YAMLs to standard out. You can use this to validate test definition files or to power editor
-autocompletion.
+autocompletion. When running tests, `sprocket test` warns about unrecognized fields (such as a
+misspelled `assertions` key) and continues using the recognized fields.
 
 ```shell
 sprocket test schema > test.schema.json

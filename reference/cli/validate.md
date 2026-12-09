@@ -23,8 +23,8 @@ sprocket validate example.wdl --target main name="World"
 The subcommand will give a non-zero exit code if the inputs are not valid for the specified task or
 workflow. In addition to type checking, `sprocket validate` verifies that `File` and `Directory`
 inputs reference paths that exist on the filesystem, catching missing input files before a run is
-attempted. It does not catch potential runtime errors that may occur when running the task or
-workflow.
+attempted. It does not catch runtime errors or evaluate WDL 1.4 input `validation` blocks, which run only during
+execution.
 
 This is useful for continuous integration purposes. The
 [Sprocket GitHub action](https://github.com/stjude-rust-labs/sprocket-action) provides an easy way

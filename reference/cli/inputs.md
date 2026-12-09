@@ -22,7 +22,9 @@ sprocket inputs example.wdl --target main
 ## Options
 
 - `--target` (`-t`) — selects which task or workflow to generate inputs for, consistent with the
-  `run` and `validate` subcommands.
+  `run` and `validate` subcommands. When omitted, Sprocket selects the sole workflow, or the sole
+  task if there is no workflow; documents with multiple workflows (WDL 1.4) or multiple tasks and no
+  workflow require `--target`.
 - `--hide-defaults` — emits only required inputs by hiding defaulted and optional inputs.
 - `--show-non-literals` — includes inputs whose default values are non-literal expressions in the
   template. These appear as `<NON-LITERAL: expression>`. This option cannot be combined with

@@ -3,7 +3,7 @@ title: Inputs and Targets
 description: "How Sprocket resolves the target to run and the inputs it receives, including key=value pairs, input files, and array inputs."
 ---
 
-<!-- Sources: `sprocket run --help`, `sprocket validate --help`, and `sprocket dev server submit --help` from Sprocket v0.34.1 (57a8282bd) -->
+<!-- Sources: `sprocket run --help`, `sprocket validate --help`, and `sprocket dev server submit --help` from Sprocket v0.34.1+59 (3bff25f4d) -->
 
 ## Inputs and Targets
 
@@ -24,9 +24,10 @@ sprocket run --target main example.wdl
 
 Whether or not this argument is _required_ depends on the inputs you provide:
 
-- **With no inputs**, Sprocket infers the target from the document: a workflow is selected if one
-  exists, otherwise a single task is selected. If the target remains ambiguous (for example,
-  multiple tasks and no workflow), Sprocket reports an error.
+- **With no inputs**, Sprocket infers the target from the document: a single locally defined
+  workflow is selected (even if tasks are also present), or a single task if there is no workflow.
+  Documents with multiple tasks and no workflow, or with multiple workflows (WDL 1.4), require
+  `--target`.
 - **With inputs and no `--target`**, every input key — in files and in command-line key/value pairs
   alike — is expected to be prefixed with the name of the task or workflow being run (e.g.,
   `main.name`).
@@ -166,7 +167,8 @@ the [`sprocket inputs`](/reference/cli/inputs) reference for the available optio
 
 `sprocket validate` checks a set of inputs against a task or workflow without running anything:
 every required input is supplied, every supplied input is correctly typed, no extraneous inputs are
-provided, and any `File` or `Directory` inputs exist on the filesystem. See the
+provided, and any `File` or `Directory` inputs exist on the filesystem. It does not evaluate WDL 1.4
+input `validation` blocks, which run only during execution. See the
 [`sprocket validate`](/reference/cli/validate) reference.
 
 ```shell
