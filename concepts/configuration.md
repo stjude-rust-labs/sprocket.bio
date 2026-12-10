@@ -108,7 +108,7 @@ Sprocket provides a few options that apply across all subcommands.
 | Option | Config Key | Values | Default | Description |
 | -------- | ----------- | -------- | --------- | ------------- |
 | `--color` | `common.color` | `auto`, `always`, `never` | `auto` | Controls output colorization |
-| `-m, --report-mode` | `common.report_mode` | `full`, `one-line` | `full` | Controls diagnostic output format |
+| `-m, --report-mode` | `common.report_mode` | `full`, `one-line`, `json` | `full` | Controls diagnostic output format; see [JSON reports](/reference/cli/check-lint#json-reports) |
 | `--no-ignore` | `common.no_ignore` | Boolean | `false` | Ignore `.sprocketignore` files while discovering WDL documents |
 
 ## Ignoring WDL files and directories

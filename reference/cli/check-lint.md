@@ -31,6 +31,50 @@ See the [lint and validation rule reference](/reference/lint-rules) for every av
 can also use [`sprocket explain <RULE>`](/reference/cli/explain) to read a rule's explanation and
 examples in the terminal.
 
+## JSON reports
+
+Use `--report-mode json` with `check`, `check --lint`, or `lint` to write a JSON diagnostic
+report to standard output:
+
+```shell
+sprocket --report-mode json check workflow.wdl
+sprocket --report-mode json check --lint workflow.wdl
+sprocket --report-mode json lint workflow.wdl
+```
+
+To select JSON reports in `sprocket.toml`, set:
+
+```toml
+[common]
+report_mode = "json"
+```
+
+An explicit `--report-mode` overrides this setting. The default mode is `full`.
+
+The report is one JSON object followed by a newline. Its `files` array contains included
+sources, including sources with no reported diagnostics. Each file has these fields:
+
+| Field | Meaning |
+| ----- | ------- |
+| `source` | Absolute path for a local file, or URI for a remote source. |
+| `hash.algorithm` | `blake3`. |
+| `hash.value` | Lowercase hexadecimal BLAKE3 hash of the analyzed UTF-8 source text. |
+| `diagnostics` | Array of reported diagnostics; may be empty. |
+
+Each diagnostic has a `rule` ID (or `null` when it has no rule), a `severity`
+(`error`, `warning`, or `note`), and a `labels` array that may be empty. Each label
+has `primary`, `start`, and `end` fields. `primary` is `true` for the first label
+and `false` for later labels. `start` and `end` are zero-based UTF-8 byte offsets
+in the source; `end` is exclusive.
+
+JSON reports do not include diagnostic messages, help text, fix text, or label messages.
+
+Existing diagnostic filters, baseline suppression, and command failure rules also
+apply to JSON reports. Remote sources are included when remote diagnostics are
+enabled. Operational messages and configuration diagnostics go to standard error.
+A failure before the report is written can leave standard output empty.
+`--generate-baseline` writes the existing TOML baseline and emits no JSON report.
+
 ## Exceptions
 
 Diagnostic exceptions allow individual validation or lint rules to be ignored in certain contexts.

@@ -96,3 +96,31 @@ test("prefers config init defaults and reports schema disagreements", () => {
     },
   ]);
 });
+
+test("links JSON reports only from common.report_mode", () => {
+  const reportMode = {
+    type: "string",
+    enum: ["compact", "verbose"],
+    description: "The report mode.",
+  };
+  const configurationSchema = {
+    type: "object",
+    properties: {
+      common: { type: "object", properties: { report_mode: reportMode } },
+      other: { type: "object", properties: { report_mode: reportMode } },
+    },
+  };
+  const defaults = '[common]\nreport_mode = "compact"\n[other]\nreport_mode = "verbose"\n';
+  const { markdown } = renderConfiguration(configurationSchema, defaults, "0.0.0");
+  const common = markdown.split("### `report_mode` {#common-report-mode}")[1].split("## `[other]`")[0];
+  const other = markdown.split("### `report_mode` {#other-report-mode}")[1];
+
+  assert.match(common, /- \*\*Type:\*\* one of "compact" \| "verbose"/);
+  assert.match(common, /- \*\*Default:\*\* `"compact"`/);
+  assert.match(
+    common,
+    /The report mode\. For JSON output from `check` and `lint`, see \[JSON reports\]\(\/reference\/cli\/check-lint#json-reports\)\./,
+  );
+  assert.match(other, /- \*\*Default:\*\* `"verbose"`/);
+  assert.doesNotMatch(other, /JSON reports/);
+});
