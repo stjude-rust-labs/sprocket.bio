@@ -166,9 +166,9 @@ containers. Other backends are configured under `[run.backends.<name>]` in `spro
 | [Slurm](/guides/slurm) | `"slurm_apptainer"` | Cromwell `SLURM` provider, `miniwdl-slurm` |
 | [TES](/guides/tes) | `"tes"` | Cromwell `TES` provider, cloud batch via a GA4GH TES server |
 
-The LSF and Slurm backends run containers with Apptainer rather than Docker and are currently
-experimental. Docker, LSF, and Slurm honor WDL `gpu` requirements, which miniwdl's built-in runner
-ignores; the TES backend does not. See [execution backends](/reference/backends/overview) and
+The LSF and Slurm backends run containers with Apptainer. Docker, LSF and Slurm honor WDL `gpu`
+requirements. The TES backend and miniwdl's built-in runner ignore them. See
+[execution backends](/reference/backends/overview) and
 [containers](/concepts/containers).
 
 Sprocket does not ship dedicated AWS Batch or Google Cloud Batch backends; cloud batch execution
