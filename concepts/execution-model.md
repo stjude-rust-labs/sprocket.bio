@@ -20,7 +20,7 @@ Sprocket's **execution engine** combines two parts:
   [execution backends](/reference/backends/overview)) run individual task commands in a target
   environment: locally with Docker (`docker`, the default) or on the host (`local`), remotely
   through a Task Execution Service ([TES]) server (`tes`), or on an HPC cluster with Apptainer
-  (`lsf_apptainer` and `slurm_apptainer`, both experimental).
+  (`lsf_apptainer` and `slurm_apptainer`).
 
 <ExecArchitectureFigure />
 

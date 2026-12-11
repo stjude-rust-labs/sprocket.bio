@@ -1699,9 +1699,7 @@ Defaults to `false`.
 
 ## `[run.backends.<name>]` — `lsf_apptainer` {#run-backends-name-lsf-apptainer}
 
-Use the experimental LSF + Apptainer task execution backend.
-
-Requires enabling experimental features.
+Submit jobs to LSF and run task commands with Apptainer.
 
 **See also:** [LSF backend](/reference/backends/lsf); [Run command](/reference/cli/run).
 
@@ -1926,9 +1924,7 @@ Additional command-line arguments to pass to `apptainer exec` when executing tas
 
 ## `[run.backends.<name>]` — `slurm_apptainer` {#run-backends-name-slurm-apptainer}
 
-Use the experimental Slurm + Apptainer task execution backend.
-
-Requires enabling experimental features.
+Submit jobs to Slurm and run task commands with Apptainer.
 
 **See also:** [Slurm backend](/reference/backends/slurm); [Run command](/reference/cli/run).
 
@@ -2957,9 +2953,7 @@ Defaults to `false`.
 
 ## `[server.engine.backends.<name>]` — `lsf_apptainer` {#server-engine-backends-name-lsf-apptainer}
 
-Use the experimental LSF + Apptainer task execution backend.
-
-Requires enabling experimental features.
+Submit jobs to LSF and run task commands with Apptainer.
 
 **See also:** [LSF backend](/reference/backends/lsf); [Server command](/reference/cli/dev/server).
 
@@ -3184,9 +3178,7 @@ Additional command-line arguments to pass to `apptainer exec` when executing tas
 
 ## `[server.engine.backends.<name>]` — `slurm_apptainer` {#server-engine-backends-name-slurm-apptainer}
 
-Use the experimental Slurm + Apptainer task execution backend.
-
-Requires enabling experimental features.
+Submit jobs to Slurm and run task commands with Apptainer.
 
 **See also:** [Slurm backend](/reference/backends/slurm); [Server command](/reference/cli/dev/server).
 
