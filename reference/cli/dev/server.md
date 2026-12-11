@@ -48,12 +48,16 @@ sprocket dev server start --allowed-file-paths /path/to/workflows
 At least one of `--allowed-file-paths` or `--allowed-urls` must be specified to indicate where
 workflow sources can be loaded from.
 
+The server listens on `127.0.0.1:8080` by default. For remote access, keep this default and
+[put an authenticating reverse proxy on the same host](#security-considerations).
+
 ## Command-line options
 
 | Option | Description |
 | -------- | ------------- |
 | `--host <HOST>` | Host to bind to (default: `127.0.0.1`) |
 | `--port <PORT>` | Port to bind to (default: `8080`) |
+| `--allow-non-loopback` | Acknowledge that the server will accept unauthenticated requests outside loopback. Available only on `start`. |
 | `--database-url <URL>` | Database path. When omitted, defaults to `sprocket.db` within the output directory. When provided, relative paths resolve from the current working directory. |
 | `-o, --output-dir <DIR>` | Output directory for workflow results (default: `./out`) |
 | `--allowed-file-paths <PATH>` | Allowed file paths for file-based workflows (can be repeated) |
@@ -69,8 +73,6 @@ Server settings can also be configured in `sprocket.toml`:
 host = "127.0.0.1"
 port = 8080
 allowed_file_paths = ["/path/to/workflows"]
-allowed_urls = ["https://raw.githubusercontent.com/"]
-allowed_origins = ["http://localhost:3000"]
 max_concurrent_runs = 500
 orphan_timeout_minutes = 5
 
@@ -86,7 +88,7 @@ output_dir = "./out"
 
 | Option | Type | Default | Description |
 | -------- | ------ | --------- | ------------- |
-| `host` | String | `"127.0.0.1"` | Host address to bind |
+| `host` | String | `"127.0.0.1"` | Server bind address or client destination. Starting a server outside loopback requires `--allow-non-loopback`. |
 | `port` | Integer | `8080` | Port to bind |
 | `allowed_file_paths` | List | `[]` | Allowed local paths for workflow sources |
 | `allowed_urls` | List | `[]` | Allowed URL prefixes for workflow sources |
@@ -182,14 +184,62 @@ layout, provenance database, and output indexing, see the
 ## Security considerations
 
 ::: warning
-The Sprocket server does not perform any authentication or authorization. If you need to secure
-access to the server, you must run it behind a reverse proxy (e.g., nginx, Caddy, or Traefik) that
-handles authentication.
+Sprocket has no built-in authentication or authorization. **Private-network placement alone is not
+authentication.** Anyone who can reach the server can submit workflows, read task logs and outputs,
+and cancel other users' runs.
 :::
 
-- Always specify `--allowed-file-paths` or `--allowed-urls` to restrict which workflow sources can
-  be executed.
-- Use `--allowed-origins` to configure CORS for web-based clients.
-- Run behind a reverse proxy with authentication for production deployments.
-- The server binds to `127.0.0.1` by default; change to `0.0.0.0` to accept remote connections (not
-  recommended without a reverse proxy).
+Share a server only among users who can share data and execution privileges. Workflows can use
+the files, credentials, and compute resources available to the execution backend. Give the backend
+only the permissions it needs. Restrict workflow sources to reviewed directories or URL prefixes
+you control. Source allowlists do not isolate users or sandbox workflow commands.
+
+### Remote access through a reverse proxy
+
+Keep Sprocket on loopback and expose only the proxy's HTTPS port. Other processes that share the
+host's loopback network can bypass the proxy. Keep untrusted users and workloads off that network.
+
+Use your proxy's documentation to configure these controls for your environment.
+
+- **Access.** Authenticate clients and grant access only to users and services authorized to run
+  workflows and see shared results. Apply this policy to every route, including Swagger UI and the
+  OpenAPI document. Deny access if the identity provider is unavailable.
+- **TLS.** Terminate TLS at the proxy. Use a client that verifies the proxy's certificate and
+  supports its authentication method. The Sprocket CLI uses plain HTTP to contact the server.
+- **Headers.** Sprocket trusts no request header as proof of identity. Strip client-supplied
+  identity and forwarding headers. If you need forwarding metadata, have the proxy set it from
+  the connection. Remove credentials and session cookies before forwarding requests to Sprocket.
+- **Browser access.** Leave `allowed_origins` empty unless a browser client needs cross-origin
+  access. Allow only the exact origins it needs. CORS does not authenticate clients. If browsers
+  send credentials automatically, protect state-changing requests against cross-site forgery.
+- **Limits.** Set a request body limit based on the largest submission you expect. Set timeouts
+  for reading requests, connecting to Sprocket, and waiting for responses. A timeout does not
+  cancel a submitted workflow. Check run status before retrying.
+- **Logs.** Exclude credentials, cookies, query strings, and request bodies from proxy logs.
+  Sprocket traces route templates without query strings. Restrict access to task logs and run
+  artifacts because workflows can write secrets to them.
+
+### Verify remote access
+
+Before opening access and after changing the proxy or network, check the deployment from a client
+machine.
+
+| Check | Expected result |
+| --- | --- |
+| Connect directly to Sprocket's HTTP port. | The connection fails. |
+| Send `GET /api/v1/info` through the proxy without credentials. | The proxy requires authentication. |
+| Repeat as a signed-in user outside the authorized group. | The proxy denies access. |
+| Repeat with a client-supplied identity header. | The proxy still denies access. |
+| Request the same endpoint as an authorized user over HTTPS. | The response contains server metadata. |
+| Send a request larger than the configured limit. | The proxy rejects it before Sprocket accepts a submission. |
+
+### Binding outside loopback
+
+If any address for `--host` or `server.host` is outside loopback, the server refuses to start
+unless you pass `--allow-non-loopback` on the command line. This includes private addresses and
+wildcards such as `0.0.0.0` and `::`. A configuration file cannot grant this permission. The check
+only applies when starting the server.
+
+If the proxy runs on a separate host, restrict access to the listener to that proxy and protect
+the connection between hosts before opting in. The flag does not enable TLS or authenticate
+requests.
