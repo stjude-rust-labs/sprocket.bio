@@ -14,6 +14,10 @@ The server exposes a REST API for managing workflow executions. Interactive docu
 available at `/api/v1/swagger-ui` when the server is running, and the OpenAPI specification can be
 retrieved from `/api/v1/openapi.json`.
 
+The API has no built-in authentication. For remote access, follow the
+[reverse proxy guidance](/reference/cli/dev/server#security-considerations) before accepting
+requests from other hosts.
+
 To start a server, see [`sprocket dev server`](/reference/cli/dev/server). To submit a run from the
 command line instead of calling the API directly, see
 [`sprocket dev server submit`](/reference/cli/dev/server-submit).
@@ -73,9 +77,9 @@ sprocket dev server start \
   --allowed-file-paths /home/user/workflows \
   --port 8080
 
-# Start server allowing workflows from GitHub
+# Alternatively, allow workflows from a reviewed location you control
 sprocket dev server start \
-  --allowed-urls "https://raw.githubusercontent.com/" \
+  --allowed-urls "https://workflows.example.org/reviewed/" \
   --port 8080
 ```
 
