@@ -189,30 +189,49 @@ authentication.** Anyone who can reach the server can submit workflows, read tas
 and cancel other users' runs.
 :::
 
-Use one server for a group that can share the same data, credentials, and execution privileges.
-Source allowlists restrict which workflows clients can submit. They do not isolate users or
-restrict what a workflow can do with the backend's permissions.
+Share a server only among users who can share data and execution privileges. Workflows can use
+the files, credentials, and compute resources available to the execution backend. Give the backend
+only the permissions it needs. Restrict workflow sources to reviewed directories or URL prefixes
+you control. Source allowlists do not isolate users or sandbox workflow commands.
 
-### Remote access through Caddy
+### Remote access through a reverse proxy
 
-Run the proxy and Sprocket on the same trusted host. Only expose the proxy's HTTPS port. Keep
-untrusted processes and workloads off the server's loopback network, where they could reach the
-API directly.
+Keep Sprocket on loopback and expose only the proxy's HTTPS port. Other processes that share the
+host's loopback network can bypass the proxy. Keep untrusted users and workloads off that network.
 
-The [tested Caddy deployment](https://github.com/stjude-rust-labs/sprocket/tree/main/examples/caddy)
-includes the configuration, certificate requirements, and a test you can run locally. Caddy
-terminates TLS and requires a client certificate from a dedicated CA for every route, including
-Swagger UI. Every client that passes this check has full API access. Use an HTTPS client that
-supports mutual TLS, such as `curl`. The Sprocket client commands use plain HTTP.
+Use your proxy's documentation to configure these controls for your environment.
 
-The example strips credentials and forwarding headers before proxying to Sprocket. No request
-header establishes identity. The proxy rejects foreign browser origins and leaves CORS disabled.
-It limits request bodies to 1 MiB and allows 30 seconds to read a request and 1 minute to receive
-response headers from Sprocket. An HTTP timeout does not cancel a run.
+- **Access.** Authenticate clients and grant access only to users and services authorized to run
+  workflows and see shared results. Apply this policy to every route, including Swagger UI and the
+  OpenAPI document. Deny access if the identity provider is unavailable.
+- **TLS.** Terminate TLS at the proxy. Use a client that verifies the proxy's certificate and
+  supports its authentication method. The Sprocket CLI uses plain HTTP to contact the server.
+- **Headers.** Sprocket trusts no request header as proof of identity. Strip client-supplied
+  identity and forwarding headers. If you need forwarding metadata, have the proxy set it from
+  the connection. Remove credentials and session cookies before forwarding requests to Sprocket.
+- **Browser access.** Leave `allowed_origins` empty unless a browser client needs cross-origin
+  access. Allow only the exact origins it needs. CORS does not authenticate clients. If browsers
+  send credentials automatically, protect state-changing requests against cross-site forgery.
+- **Limits.** Set a request body limit based on the largest submission you expect. Set timeouts
+  for reading requests, connecting to Sprocket, and waiting for responses. A timeout does not
+  cancel a submitted workflow. Check run status before retrying.
+- **Logs.** Exclude credentials, cookies, query strings, and request bodies from proxy logs.
+  Sprocket traces route templates without query strings. Restrict access to task logs and run
+  artifacts because workflows can write secrets to them.
 
-Keep sensitive data out of logs. The example disables access logging and filters request details
-from proxy errors. Sprocket records route templates without query strings. Protect task logs and
-run artifacts separately because workflows can write secrets to them.
+### Verify remote access
+
+Before opening access and after changing the proxy or network, check the deployment from a client
+machine.
+
+| Check | Expected result |
+| --- | --- |
+| Connect directly to Sprocket's HTTP port. | The connection fails. |
+| Send `GET /api/v1/info` through the proxy without credentials. | The proxy requires authentication. |
+| Repeat as a signed-in user outside the authorized group. | The proxy denies access. |
+| Repeat with a client-supplied identity header. | The proxy still denies access. |
+| Request the same endpoint as an authorized user over HTTPS. | The response contains server metadata. |
+| Send a request larger than the configured limit. | The proxy rejects it before Sprocket accepts a submission. |
 
 ### Binding outside loopback
 
