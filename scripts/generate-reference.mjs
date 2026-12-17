@@ -565,7 +565,11 @@ function tableHeading(table) {
 
 function fieldDescription(field, table) {
   if (field.node.description) {
-    return cleanDescription(field.node.description);
+    const description = cleanDescription(field.node.description);
+    if (table.path === "common" && field.name === "report_mode") {
+      return `${description} For JSON output from \`check\` and \`lint\`, see [JSON reports](/reference/cli/check-lint#json-reports).`;
+    }
+    return description;
   }
   if (field.name === "type" && Object.hasOwn(field.node, "const")) {
     return `Selects the \`${field.node.const}\` variant for this table.`;

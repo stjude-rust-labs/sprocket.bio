@@ -3754,10 +3754,10 @@ Display color output.
 
 ### `report_mode` {#common-report-mode}
 
-- **Type:** one of "full" | "one-line"
+- **Type:** one of "full" | "one-line" | "json"
 - **Default:** `"full"`
 
-The report mode.
+The report mode. For JSON output from `check` and `lint`, see [JSON reports](/reference/cli/check-lint#json-reports).
 
 ## `[common.wdl]` {#common-wdl}
 
