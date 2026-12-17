@@ -59,6 +59,10 @@ execution constraints, retry cause, scheduler submission time, and available res
 They also include `external_id`, the ID the backend assigned to the attempt: the job ID for LSF and
 Slurm, or the task ID for TES. It is `null` for other backends and for attempts that were never
 submitted.
+`exit_status` is the exit code Sprocket saw, which is 128 plus the signal number for a task ended
+by a signal. `exit_signal` is that signal number, and `termination_reason` is the scheduler's reason
+for ending the task, such as LSF's `TERM_MEMLIMIT` or Slurm's `OUT_OF_MEMORY`. Both are `null` when
+the backend does not report them.
 The constraints include the resolved retry policy and curated `preemptible`, `max_cpu`, and
 `max_memory` hints. See [Execution Metrics](/concepts/execution-metrics) for field semantics and
 collection sources.

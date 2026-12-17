@@ -63,7 +63,7 @@ The JSON report has three top-level objects: `run`, `calls`, and `totals`.
 | --- | --- |
 | `run` | `uuid`, `name`, `status`, `wall_time_ms`, `backend`, `sprocket_version`, `transfer` (`downloaded_bytes`, `uploaded_bytes`) |
 | Each entry in `calls` | `call_id`, `name`, `attempts` |
-| Each entry in `attempts` | `name`, `attempt`, `status`, `exit_status`, `wall_time_ms`, `queued_ms`, `pending_ms`, `allocated_cpu_time_ms`, `constraints`, `retry_cause`, `utilization`, `logs` |
+| Each entry in `attempts` | `name`, `attempt`, `status`, `exit_status`, `exit_signal`, `termination_reason`, `wall_time_ms`, `queued_ms`, `pending_ms`, `allocated_cpu_time_ms`, `constraints`, `retry_cause`, `utilization`, `logs` |
 | `totals` | `attempts`, `retries`, `cached`, `preempted`, `allocated_cpu_time_ms`, `preemption_wasted_ms` |
 
 `run.backend` identifies the execution backend the run used:
@@ -189,6 +189,24 @@ See the backend pages for additional measurements and configuration:
 - [LSF scheduler accounting](/reference/backends/lsf#resource-utilization)
 - [Slurm scheduler accounting](/reference/backends/slurm#resource-utilization)
 - [TES resource metadata](/reference/backends/tes#resource-utilization)
+
+## Exit status and termination reason
+
+`exit_status` is the exit code Sprocket saw for an attempt. For an attempt ended by a signal, it is
+128 plus the signal number.
+
+`exit_signal` is the number of the signal that ended the attempt, when the backend reports one. The
+Slurm Apptainer backend reports it. The LSF Apptainer backend infers it from an exit code from 129
+to 254, though the command may instead have exited with that code itself. Other backends leave it
+`null`.
+
+`termination_reason` is the scheduler's reason for ending the attempt: the LSF exit reason code
+(such as `TERM_MEMLIMIT`) or the Slurm job state (such as `OUT_OF_MEMORY` or `TIMEOUT`). It is
+`null` when the attempt completed normally, its command exited with a non-zero code, or the backend
+gives no reason.
+
+`sprocket dev server metrics` shows these together, for example
+`exit 137 (signal 9)  reason: OUT_OF_MEMORY`.
 
 ## Retries, caching, and preemption
 
