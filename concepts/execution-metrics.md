@@ -29,8 +29,8 @@ $ sprocket dev server metrics happy-dolphin-42
 Run `happy-dolphin-42` (00000000-0000-0000-0000-000000000000): completed, wall 1m23s
 
   align (subworkflow--align) (2 attempts)
-    #0   completed    wall    45.5s  queued    300ms  4 cpu, 8.0 GiB  exit 137  retried: unacceptable exit code 137
-    #1   completed    wall    37.0s  queued    150ms  4 cpu, 8.0 GiB  peak 11.2 GiB, cpu 5m24s
+    #0   completed    wall    45.5s  queued    300ms  4 cpu, 8.0 GiB  exit 137  host node03  retried: unacceptable exit code 137
+    #1   completed    wall    37.0s  queued    150ms  4 cpu, 8.0 GiB  peak 11.2 GiB, cpu 5m24s  host node11
 
 2 attempts total: 1 retried, 0 cached, 0 preempted
 allocated cpu 5m30s
@@ -63,7 +63,7 @@ The JSON report has three top-level objects: `run`, `calls`, and `totals`.
 | --- | --- |
 | `run` | `uuid`, `name`, `status`, `wall_time_ms`, `backend`, `sprocket_version`, `transfer` (`downloaded_bytes`, `uploaded_bytes`) |
 | Each entry in `calls` | `call_id`, `name`, `attempts` |
-| Each entry in `attempts` | `name`, `attempt`, `status`, `exit_status`, `wall_time_ms`, `queued_ms`, `pending_ms`, `allocated_cpu_time_ms`, `constraints`, `retry_cause`, `utilization`, `logs` |
+| Each entry in `attempts` | `name`, `attempt`, `status`, `exit_status`, `wall_time_ms`, `queued_ms`, `pending_ms`, `allocated_cpu_time_ms`, `constraints`, `retry_cause`, `utilization`, `hosts`, `logs` |
 | `totals` | `attempts`, `retries`, `cached`, `preempted`, `allocated_cpu_time_ms`, `preemption_wasted_ms` |
 
 `run.backend` identifies the execution backend the run used:
@@ -189,6 +189,21 @@ See the backend pages for additional measurements and configuration:
 - [LSF scheduler accounting](/reference/backends/lsf#resource-utilization)
 - [Slurm scheduler accounting](/reference/backends/slurm#resource-utilization)
 - [TES resource metadata](/reference/backends/tes#resource-utilization)
+
+## Execution hosts
+
+For LSF and Slurm runs, each attempt's `hosts` lists the hosts the scheduler ran it on, so an
+unusually slow or failing attempt can be traced to its node. Sprocket reads hosts from the
+scheduler's job status and reports them as plain hostnames: it drops LSF slot counts, so `4*node07`
+becomes `node07`, and expands Slurm node ranges, so `node[07-08]` becomes `node07` and `node08`.
+
+A scheduler can requeue a job, such as after preemption, without ending the attempt. When it does,
+`hosts` keeps every host the job ran on, in the order first seen, because the host the job left may
+be the one at fault.
+
+`hosts` is `null` for other backends, for attempts that never started, and for attempts recorded
+before hosts were tracked. `sprocket dev server metrics` shows up to four hosts per attempt, as
+`host node07,node08`, and counts any others as `(+N more)`.
 
 ## Retries, caching, and preemption
 

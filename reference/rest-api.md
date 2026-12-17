@@ -59,6 +59,9 @@ execution constraints, retry cause, scheduler submission time, and available res
 They also include `external_id`, the ID the backend assigned to the attempt: the job ID for LSF and
 Slurm, or the task ID for TES. It is `null` for other backends and for attempts that were never
 submitted.
+They also include `hosts`, every host the LSF or Slurm scheduler ran the attempt on. It is `null`
+for other backends and for attempts that never started; see
+[Execution hosts](/concepts/execution-metrics#execution-hosts).
 The constraints include the resolved retry policy and curated `preemptible`, `max_cpu`, and
 `max_memory` hints. See [Execution Metrics](/concepts/execution-metrics) for field semantics and
 collection sources.
