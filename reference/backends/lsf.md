@@ -101,6 +101,13 @@ accounting configuration; missing scheduler values remain absent from the execut
 See [Execution Metrics](/concepts/execution-metrics#resource-utilization-sources) for field
 semantics and how scheduler accounting compares with other sources.
 
+## Execution Hosts
+
+Sprocket records the hosts each attempt runs on, as `bjobs` reports in its `exec_host` field, so a
+slow or failing attempt can be traced to its node. If the job is requeued and runs on another host,
+both hosts are kept. See [Execution hosts](/concepts/execution-metrics#execution-hosts) for how
+hosts are reported.
+
 ## Conditional `bsub` Arguments
 
 The LSF + Apptainer backend supports conditional arguments to `bsub` when queuing a task.

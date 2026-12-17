@@ -102,6 +102,13 @@ metrics.
 See [Execution Metrics](/concepts/execution-metrics#resource-utilization-sources) for field
 semantics and how scheduler accounting compares with other sources.
 
+## Execution Hosts
+
+Sprocket records the hosts each attempt runs on, as `sacct` reports in its `NodeList` field, so a
+slow or failing attempt can be traced to its node. If the job is requeued and runs on another host,
+both hosts are kept. See [Execution hosts](/concepts/execution-metrics#execution-hosts) for how
+hosts are reported.
+
 ## Conditional `sbatch` Arguments
 
 The Slurm + Apptainer backend supports conditional arguments to `sbatch` when queuing a task.
