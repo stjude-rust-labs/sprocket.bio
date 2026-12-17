@@ -67,7 +67,15 @@ has `primary`, `start`, and `end` fields. `primary` is `true` for the first labe
 and `false` for later labels. `start` and `end` are zero-based UTF-8 byte offsets
 in the source; `end` is exclusive.
 
-JSON reports do not include diagnostic messages, help text, fix text, or label messages.
+- `message`: the existing diagnostic message as a string.
+- `help`: the existing optional help string, serialized as a string or null.
+- `fix`: the existing optional fix string, serialized as a string or null.
+
+Field names, types, and meanings are covered by the compatibility contract, while the exact
+wording of `message`, `help`, and `fix` may change. Consumers may display these strings, but should
+use structured fields such as `rule`, `severity`, and spans for programmatic decisions.
+
+JSON reports do not include label messages.
 
 Existing diagnostic filters, baseline suppression, and command failure rules also
 apply to JSON reports. Remote sources are included when remote diagnostics are
